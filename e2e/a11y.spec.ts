@@ -49,6 +49,14 @@ test('鍵盤：N 開啟新增交易、焦點在名稱、Esc 關閉並還原焦�
   expect(await d.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(d).toBeHidden();
+  // Opened from a button, Escape returns focus to that button.
+  const addButton = page.getByRole('button', { name: '新增交易' }).first();
+  await addButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(d.getByLabel('名稱')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(d).toBeHidden();
+  await expect(addButton).toBeFocused();
   await page.keyboard.press('/');
   await expect(page.locator('#global-search')).toBeFocused();
 });

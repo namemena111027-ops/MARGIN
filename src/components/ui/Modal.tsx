@@ -47,10 +47,15 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     onCloseRef.current = onClose;
   });
 
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
   // Register while open (not while closing) so the page is usable again immediately on close.
-  useEffect(() => {
+  // A layout effect keeps `inert` in step with the rendered UI: there is no frame in which
+  // the page is already visible but still inert (or a dialog is visible but not yet trapping).
+  useLayoutEffect(() => {
     if (!open) return;
-    const returnFocus = document.activeElement as HTMLElement | null;
+    // Captured before the page becomes inert (which would blur the trigger).
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
     const entry = { id, el: backdropRef.current };
     stack.push(entry);
     syncInert();
@@ -88,11 +93,20 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       if (index >= 0) stack.splice(index, 1);
       if (entry.el) entry.el.inert = false;
       syncInert();
-      if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
     };
     // initialFocusRef is read once on open by design.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, id]);
+
+  // Focus goes back to the trigger in a passive effect: a layout-effect cleanup runs inside
+  // React's commit, which restores the previously focused element afterwards.
+  useEffect(() => {
+    if (!open) return;
+    return () => {
+      const target = returnFocusRef.current;
+      if (target && document.contains(target)) target.focus({ preventScroll: true });
+    };
+  }, [open]);
 
   if (!mounted) return null;
 

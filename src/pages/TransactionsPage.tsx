@@ -402,7 +402,9 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
                   <th scope="col">日期</th>
                   <th scope="col">名稱</th>
                   <th scope="col">分類</th>
-                  <th scope="col">帳戶</th>
+                  <th scope="col" className={styles.accountCol}>
+                    帳戶
+                  </th>
                   <th scope="col">類型</th>
                   <th scope="col" className={styles.amountCell}>
                     金額
@@ -418,10 +420,12 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
                   const acc = accountById.get(t.accountId)?.name ?? '未知帳戶';
                   const to = t.toAccountId ? (accountById.get(t.toAccountId)?.name ?? '未知帳戶') : '';
                   const sub = [t.note, t.tags.map((x) => `#${x}`).join(' ')].filter(Boolean).join('・');
+                  const accountLabel = t.type === 'transfer' ? `${acc} → ${to}` : acc;
+                  const hasSub = Boolean(sub || t.refundOf);
                   return (
                     <tr key={t.id} data-testid="transaction-row">
                       <td className={styles.dateCell}>{formatDate(t.date, dateFormat)}</td>
-                      <td>
+                      <td className={styles.nameCell}>
                         <button type="button" className={styles.titleBtn} onClick={() => ui.openTransactionForm({ mode: 'edit', id: t.id })}>
                           <TransactionGlyph t={t} categoryById={categoryById} size={30} />
                           <span className={styles.titleStack}>
@@ -429,17 +433,20 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
                               {t.title}
                               {t.isDemo && <span className={styles.demoTag}>範例</span>}
                             </span>
-                            {(sub || t.refundOf) && (
-                              <span className={styles.subText}>
-                                {t.refundOf && (
-                                  <span className={styles.linkedTag}>
-                                    <Link2 size={11} aria-hidden="true" /> 已連結原始支出
-                                    {sub && '・'}
-                                  </span>
-                                )}
-                                {sub}
+                            {/* The account column is hidden on narrower screens; the account then shows here. */}
+                            <span className={[styles.subText, !hasSub && styles.subTextNarrowOnly].filter(Boolean).join(' ')}>
+                              <span className={styles.inlineAccount}>
+                                {accountLabel}
+                                {hasSub && '・'}
                               </span>
-                            )}
+                              {t.refundOf && (
+                                <span className={styles.linkedTag}>
+                                  <Link2 size={11} aria-hidden="true" /> 已連結原始支出
+                                  {sub && '・'}
+                                </span>
+                              )}
+                              {sub}
+                            </span>
                           </span>
                         </button>
                       </td>
@@ -453,7 +460,7 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
                           </span>
                         )}
                       </td>
-                      <td className={styles.accountCell}>{t.type === 'transfer' ? `${acc} → ${to}` : acc}</td>
+                      <td className={`${styles.accountCell} ${styles.accountCol}`}>{accountLabel}</td>
                       <td>
                         <TypeBadge type={t.type} />
                       </td>

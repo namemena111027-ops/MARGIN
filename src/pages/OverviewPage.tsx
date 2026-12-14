@@ -8,7 +8,7 @@ import { budgetStatus, effectiveOverall } from '../domain/budget';
 import { formatDate, formatMonthLabel, monthOf } from '../domain/dates';
 import { generateInsights, type Insight } from '../domain/insights';
 import { formatMoney, formatPercent } from '../domain/money';
-import { dailyAllowance, projectMonthEnd } from '../domain/projection';
+import { dailyAllowance, fixedExpensesSoFar, projectMonthEnd } from '../domain/projection';
 import { compareValues, type Change } from '../domain/stats';
 import type { CurrencyCode } from '../domain/types';
 import { BudgetMeter, BudgetProgressList, categoryBudgetRows } from '../features/budgets/BudgetProgressList';
@@ -288,7 +288,15 @@ function MarginCard({ a, currency, isFuture }: { a: ReturnType<typeof useMonthAn
   const overall = effectiveOverall(a.monthBudgets);
   const status = overall ? budgetStatus(overall.amount, a.totals.expense) : null;
   const allowance = overall ? dailyAllowance({ month: a.month, today: a.today, budget: overall.amount, spent: a.totals.expense }) : null;
-  const projection = projectMonthEnd({ month: a.month, today: a.today, expenseSoFar: a.current.expense, incomeSoFar: a.current.income });
+  const transactions = useAppData((d) => d.transactions);
+  const fixed = useMemo(() => fixedExpensesSoFar(transactions, a.month, a.today), [transactions, a.month, a.today]);
+  const projection = projectMonthEnd({
+    month: a.month,
+    today: a.today,
+    expenseSoFar: a.current.expense,
+    incomeSoFar: a.current.income,
+    fixedSoFar: fixed.total,
+  });
 
   return (
     <Card
@@ -372,10 +380,22 @@ function MarginCard({ a, currency, isFuture }: { a: ReturnType<typeof useMonthAn
             <li>預算剩餘 = 總預算 − 本月支出（支出已扣除退款，不含轉帳）。</li>
             <li>每日可用 = 預算剩餘 ÷ 本月剩餘天數（含今天）。</li>
             <li>
-              月底支出預估 = 目前支出 ÷ 已過天數 × 本月天數
-              {projection.status === 'estimate' && `（${money(Math.max(projection.expenseSoFar, 0))} ÷ ${projection.daysElapsed} × ${projection.daysInMonth}）`}。
+              月底支出預估 = 每月一次的支出 + 其他支出 ÷ 已過天數 × 本月天數
+              {projection.status === 'estimate' &&
+                `（${money(projection.fixedSoFar)} + ${money(projection.variableSoFar)} ÷ ${projection.daysElapsed} × ${projection.daysInMonth}）`}
+              。
             </li>
-            <li>假設之後每天的支出速度與目前平均相同；月初的大額支出（如房租）會讓估算偏高。</li>
+            <li>
+              每月一次的支出：上個月在相近日期（±3 天）也只出現一次、名稱與分類相同的支出（例如房租、訂閱、水電費），只計一次，不按天數放大。
+              {projection.status === 'estimate' &&
+                (fixed.items.length > 0
+                  ? `本月目前辨識出 ${fixed.items.length} 筆：${fixed.items
+                      .slice(0, 4)
+                      .map((t) => t.title)
+                      .join('、')}${fixed.items.length > 4 ? ' 等' : ''}。`
+                  : '本月目前沒有辨識出這類支出。')}
+            </li>
+            <li>假設之後每天的其他支出速度與目前平均相同、本月不再有收入；這是自動辨識的近似規則，可能誤判，大額一次性支出仍會讓估算偏高。</li>
           </ul>
         </div>
       )}

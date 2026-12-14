@@ -125,6 +125,8 @@
 
 .tableWrap {
   overflow-x: auto;
+  /* Contains absolutely positioned (visually hidden) descendants so they cannot widen the page. */
+  position: relative;
 }
 
 .table {
@@ -188,7 +190,35 @@
   text-align: left;
   color: inherit;
   min-width: 0;
-  max-width: 340px;
+  max-width: 100%;
+}
+
+/* The name column absorbs the remaining width and truncates instead of widening the table. */
+.nameCell {
+  width: 100%;
+  max-width: 0;
+}
+
+.inlineAccount,
+.subTextNarrowOnly {
+  display: none;
+}
+
+@media (max-width: 1279px) and (min-width: 768px) {
+  .accountCol {
+    display: none;
+  }
+  .inlineAccount {
+    display: inline;
+  }
+  .subTextNarrowOnly {
+    display: block;
+  }
+  .table th,
+  .table td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }
 
 .titleBtn:hover .titleText {
@@ -270,6 +300,11 @@
 .linkedTag {
   font-size: var(--fs-caption);
   color: var(--text-secondary);
+}
+
+.linkedTag svg {
+  display: inline-block;
+  vertical-align: -1px;
 }
 
 .pager {

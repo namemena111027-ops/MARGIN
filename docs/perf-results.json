@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-14T12:35:21.905Z",
+  "note": "single run, headless Chromium",
+  "results": [
+    {
+      "transactions": 100,
+      "storageKChars": 35,
+      "loadOverviewMs": 844,
+      "transactionsAllMs": 75,
+      "searchMs": 79,
+      "insightsMs": 812,
+      "addTransactionMs": 782,
+      "longestTaskMs": 94,
+      "consoleErrors": 0
+    },
+    {
+      "transactions": 500,
+      "storageKChars": 149,
+      "loadOverviewMs": 467,
+      "transactionsAllMs": 119,
+      "searchMs": 83,
+      "insightsMs": 385,
+      "addTransactionMs": 819,
+      "longestTaskMs": 112,
+      "consoleErrors": 0
+    },
+    {
+      "transactions": 1000,
+      "storageKChars": 293,
+      "loadOverviewMs": 513,
+      "transactionsAllMs": 132,
+      "searchMs": 78,
+      "insightsMs": 399,
+      "addTransactionMs": 789,
+      "longestTaskMs": 133,
+      "consoleErrors": 0
+    },
+    {
+      "transactions": 5000,
+      "storageKChars": 1449,
+      "loadOverviewMs": 471,
+      "transactionsAllMs": 79,
+      "searchMs": 74,
+      "insightsMs": 376,
+      "addTransactionMs": 838,
+      "longestTaskMs": 95,
+      "consoleErrors": 0
+    }
+  ]
+}

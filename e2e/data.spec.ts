@@ -32,10 +32,13 @@ test('D. CSV 匯入：預覽、錯誤列、重複偵測、確認後才寫入、�
   await page.getByTestId('import-file').setInputFiles({ name: 'test.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await expect(page.getByTestId('import-confirm')).toHaveText('匯入 3 筆');
   await page.getByTestId('import-confirm').click();
+  await expect(dialog(page, '匯入 CSV')).toBeHidden();
   await expect(page.getByTestId('tx-count')).toHaveText(String(before + 3));
-  await page.getByLabel('搜尋交易').first().fill('HYPERLINK');
+  const search = page.locator('#transactions-search');
+  await search.fill('HYPERLINK');
+  await expect(search).toHaveValue('HYPERLINK');
   await expect(page.getByTestId('transaction-row')).toContainText('=HYPERLINK("x")');
-  await page.getByLabel('搜尋交易').first().fill('');
+  await search.fill('');
 
   await page.getByRole('button', { name: '復原' }).click();
   await expect(page.getByTestId('tx-count')).toHaveText(String(before));

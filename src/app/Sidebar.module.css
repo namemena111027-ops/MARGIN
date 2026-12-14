@@ -40,6 +40,9 @@
   font-size: 11px;
   color: var(--sidebar-text);
   margin-top: 3px;
+  /* Wraps rather than being clipped by the sidebar edge. */
+  white-space: normal;
+  max-width: 150px;
 }
 
 .nav {
