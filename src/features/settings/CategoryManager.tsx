@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Button, IconButton } from '../../components/ui/Button';
 import { ctl, Field, SelectInput, TextInput } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
-import { CATEGORY_ICON_CHOICES, CATEGORY_ICONS } from '../../components/ui/icons';
+import { CATEGORY_ICON_CHOICES, CATEGORY_ICON_LABELS, CATEGORY_ICONS } from '../../components/ui/icons';
 import { Card, CategoryIcon } from '../../components/ui/misc';
 import { OTHER_EXPENSE_ID, OTHER_INCOME_ID } from '../../data/defaults';
 import type { Category, CategoryKind } from '../../domain/types';
@@ -179,7 +179,7 @@ function CategoryDialog({ target, onClose }: { target: Target | null; onClose: (
             {CATEGORY_ICON_CHOICES.map((key) => {
               const Icon = CATEGORY_ICONS[key]!;
               return (
-                <button key={key} type="button" role="radio" aria-checked={icon === key} aria-label={key} className={styles.iconChoice} onClick={() => setIcon(key)}>
+                <button key={key} type="button" role="radio" aria-checked={icon === key} aria-label={CATEGORY_ICON_LABELS[key] ?? key} title={CATEGORY_ICON_LABELS[key] ?? key} className={styles.iconChoice} onClick={() => setIcon(key)}>
                   <Icon size={18} aria-hidden="true" />
                 </button>
               );

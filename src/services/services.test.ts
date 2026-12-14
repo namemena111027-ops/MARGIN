@@ -271,6 +271,21 @@ describe('demo data', () => {
     expect(demo.transactions.every((t) => t.isDemo)).toBe(true);
   });
 
+  it('never lets a cash, bank or savings account go negative on any day (only the credit card may)', () => {
+    const sorted = [...demo.transactions].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    const dates = [...new Set(sorted.map((t) => t.date))];
+    for (const date of dates) {
+      const balances = accountBalances(
+        sorted.filter((t) => t.date <= date),
+        demo.accounts,
+      );
+      for (const a of demo.accounts) {
+        if (a.type === 'credit') continue;
+        expect(balances.get(a.id), `${a.name} on ${date}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
   it('includes transfers, refunds and income so every rule is exercised', () => {
     const types = new Set(demo.transactions.map((t) => t.type));
     expect(types).toEqual(new Set(['income', 'expense', 'refund', 'transfer']));

@@ -415,7 +415,10 @@ export function clearDemoData(): CommitResult {
         accounts,
         budgets: d.budgets.filter((b) => !b.isDemo),
         goals: d.goals.filter((g) => !g.isDemo),
-        categories: d.categories.filter((c) => !c.isDemo),
+        // A demo category the user has recorded their own transactions under is kept.
+        categories: d.categories
+          .filter((c) => !c.isDemo || transactions.some((t) => t.categoryId === c.id))
+          .map((c) => (c.isDemo ? { ...c, isDemo: false } : c)),
       };
     },
     { action: 'data.demo.clear', summary: '清除範例資料' },

@@ -74,3 +74,39 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 
 export const CATEGORY_ICON_CHOICES = Object.keys(CATEGORY_ICONS);
+
+/** Spoken names for the icon picker (screen readers, tooltips). */
+export const CATEGORY_ICON_LABELS: Record<string, string> = {
+  Utensils: '餐具',
+  Coffee: '咖啡',
+  TramFront: '電車',
+  Car: '汽車',
+  Fuel: '加油',
+  ShoppingBag: '購物袋',
+  Shirt: '衣服',
+  House: '房屋',
+  Zap: '電力',
+  Wifi: '網路',
+  Clapperboard: '影視',
+  Gamepad2: '遊戲',
+  Music: '音樂',
+  Package: '包裹',
+  GraduationCap: '學士帽',
+  Book: '書本',
+  Stethoscope: '聽診器',
+  Pill: '藥丸',
+  Dumbbell: '啞鈴',
+  Repeat: '循環',
+  Plane: '飛機',
+  Gift: '禮物',
+  Baby: '嬰兒',
+  Dog: '寵物',
+  Receipt: '收據',
+  Shapes: '形狀',
+  Briefcase: '公事包',
+  Laptop: '筆電',
+  TrendingUp: '上升趨勢',
+  Coins: '硬幣',
+  HandCoins: '收款',
+  PiggyBank: '存錢筒',
+};

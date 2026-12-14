@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../hooks/motion';
 
 /**
- * Animates between numeric values (e.g. $5,000 → $5,500) in ~400 ms.
+ * Animates between numeric values (e.g. $5,000 → $5,500) in 320 ms (--dur-slow).
  * Screen readers and tests always get the exact final value; the moving digits
  * are aria-hidden. With reduced motion the value updates instantly.
  */
-export function AnimatedNumber({ value, format, duration = 420, className }: { value: number; format: (n: number) => string; duration?: number; className?: string }) {
+export function AnimatedNumber({ value, format, duration = 320, className }: { value: number; format: (n: number) => string; duration?: number; className?: string }) {
   const [shown, setShown] = useState(value);
   const fromRef = useRef(value);
   const frame = useRef(0);

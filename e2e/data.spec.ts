@@ -37,6 +37,9 @@ test('D. CSV 匯入：預覽、錯誤列、重複偵測、確認後才寫入、�
   const search = page.locator('#transactions-search');
   await search.fill('HYPERLINK');
   await expect(search).toHaveValue('HYPERLINK');
+  // The search is rendered through useDeferredValue: wait for the filtered list before reading it
+  // (a text assertion on a locator that still matches every row fails at once on strict mode).
+  await expect(page.getByTestId('transaction-row')).toHaveCount(1);
   await expect(page.getByTestId('transaction-row')).toContainText('=HYPERLINK("x")');
   await search.fill('');
 
@@ -107,4 +110,28 @@ test('E2. 匯入損壞或格式錯誤的備份檔會被拒絕，不改動資料'
   await page.getByTestId('backup-file').setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{not json') });
   await expect(page.getByRole('alert').first()).toBeVisible();
   await expect(page.getByTestId('demo-banner')).toBeVisible();
+});
+
+test('D3. 匯入內容中的 HTML／Script 只會以文字顯示，不會被執行', async ({ page }) => {
+  let dialogOpened = false;
+  page.on('dialog', async (d) => {
+    dialogOpened = true;
+    await d.dismiss();
+  });
+  await demoApp(page);
+  await page.goto('./#/transactions');
+  await page.getByRole('button', { name: '匯入', exact: true }).click();
+  const csv = ['日期,類型,名稱,金額,分類,帳戶', '2026-12-10,支出,"<img src=x onerror=""window.__xss=1;alert(1)"">",50,餐飲,現金'].join('\n');
+  await page.getByTestId('import-file').setInputFiles({ name: 'xss.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(page.getByTestId('import-confirm')).toHaveText('匯入 1 筆');
+  await page.getByTestId('import-confirm').click();
+  await expect(dialog(page, '匯入 CSV')).toBeHidden();
+  const search = page.locator('#transactions-search');
+  await search.fill('onerror');
+  await expect(search).toHaveValue('onerror');
+  await expect(page.getByTestId('transaction-row')).toHaveCount(1);
+  await expect(page.getByTestId('transaction-row')).toContainText('<img src=x onerror=');
+  expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
+  expect(await page.locator('[data-testid="transaction-row"] img').count()).toBe(0);
+  expect(dialogOpened).toBe(false);
 });
