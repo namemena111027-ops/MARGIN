@@ -85,7 +85,7 @@
 | SET-05 | 幣別與日期格式 | P2 | 切換顯示幣別（不換算匯率，切換前提示）與日期格式 | 設定 | Settings | — | 無自動化測試 | Implemented |
 | SET-06 | 主題 | P1 | 淺色預設、深色、跟隨系統 | 全部 | Settings.theme | 深色模式通過 axe | E: axe（dark） | Tested |
 | SET-07 | 操作紀錄 | P2 | 本機保留最近 200 筆重要操作（新增、編輯、刪除、匯入、還原…） | 設定 | activity | — | 無自動化測試 | Implemented |
-| SET-08 | 隱私說明 | P0 | 顯示「此版本使用本機儲存，資料不會自動同步至其他裝置。」 | 設定、側邊欄 | — | 文字存在 | 截圖檢查 | Implemented |
+| SET-08 | 隱私說明 | P0 | 顯示「此版本使用本機儲存，資料不會自動同步至其他裝置。」 | 設定、側邊欄 | — | 文字存在 | E2E 隱私（設定頁文字可見） | Tested |
 | ONB-01 | 新手引導 | P0 | 歡迎 → 幣別 → 帳戶 → 預算（選填）→ 第一筆交易（選填）或載入範例 | 引導 | 全部 | 完成後資料寫入並重新整理後仍在；空帳戶名稱被拒 | E: A、A2；axe | Tested |
 | UI-01 | 響應式 | P0 | 1440／1366／1280／1024／768／390／375 寬度無水平溢出 | 全部 | — | 6 頁 × 7 尺寸 overflow = 0 | S: capture-screenshots；E: @mobile | Tested |
 | UI-02 | 圖表可及性 | P1 | 圖表有文字摘要、表格檢視、HTML 圖例、tooltip 數值優先 | 總覽、分析 | — | 每張圖可切換表格 | axe（間接）；截圖檢查 | Implemented |
@@ -94,6 +94,6 @@
 | MOT-01 | 動效與減少動態 | P1 | 0／120／180／240／320ms tokens；系統或 App 設定減少動態時移除位移與縮放 | 全部 | — | reduce 時 `--dur-medium` 為 0 | E: 減少動態效果 | Tested |
 | PERF-01 | 大量交易 | P1 | 100／500／1,000／5,000 筆可正常操作 | 全部 | — | 無 Console 錯誤；操作時間無明顯隨筆數上升 | S: perf | Tested |
 | SEC-01 | 不可信匯入 | P0 | 匯入內容不執行 HTML／Script；檔案大小與副檔名檢查；備份結構驗證 | 交易、設定 | — | `<img onerror>` 只顯示為文字 | E: D3、E2；U: services.test | Tested |
-| SEC-02 | 無外部傳輸 | P0 | 無任何網路請求；CSP `connect-src 'none'`；不在 Console 輸出資料 | 全部 | — | 原始碼無 fetch／XHR／console | 程式碼搜尋 | Implemented |
+| SEC-02 | 無外部傳輸 | P0 | 無任何網路請求；CSP `connect-src 'none'`；不在 Console 輸出資料 | 全部 | — | 原始碼無 fetch／XHR／console | 程式碼搜尋；E2E 隱私（六頁＋新增＋匯出期間 0 個跨來源請求、0 則 Console 訊息；已用注入的外部 fetch／圖片確認此測試會失敗） | Tested |
 | DEP-01 | GitHub Pages 部署 | P0 | 透過 Actions 建置與部署 | — | — | 正式網址可開啟並完成核心流程 | 需正式網址 | Blocked |
 | EXT-01 | 銀行串接／雲端同步／加密 | — | 不在本版範圍 | — | — | — | — | Not Started（刻意不做） |

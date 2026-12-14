@@ -16,7 +16,7 @@
 - 可解釋洞察（每則附期間、數值、公式與相關交易）、可能重複與異常金額提示。
 - 月底支出估算（每月一次的支出不按天數放大）與「如何計算？」說明。
 - 淺色／深色／跟隨系統主題；動效 tokens 與減少動態效果。
-- 單元／元件測試（146 個）、Playwright E2E 與 axe（21 個）、響應式與效能腳本。
+- 單元／元件測試（146 個）、Playwright E2E 與 axe（22 個，含隱私／無外部請求檢查）、響應式與效能腳本。
 - GitHub Actions：CI 與 GitHub Pages 部署 workflow（尚未實際執行）。
 - 文件：README、PROJECT_STATE、REQUIREMENTS、DECISIONS、DESIGN_SYSTEM、MOTION_SPEC、DATA_MODEL、TEST_PLAN、BUG_TRACKER、RISK_REGISTER。
 

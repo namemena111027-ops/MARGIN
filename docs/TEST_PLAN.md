@@ -25,7 +25,7 @@ E2E 使用固定日期 2026-12-14 10:00（Asia/Taipei，`page.clock.setFixedTime
 | Lint | `npx eslint .` | 通過，0 錯誤、0 警告 |
 | 單元＋元件 | `npx vitest run` | 11 個檔案、146 個測試全部通過 |
 | Production build | `npm run build` | 成功；主程式 332.60 kB（gzip 107.93 kB），圖表共用 chunk 469.64 kB（gzip 133.88 kB，延遲載入） |
-| E2E＋axe | `npx playwright test` | 21 個測試全部通過（desktop 20、mobile 1）；另以 `--repeat-each 3` 連續執行 63 次全部通過 |
+| E2E＋axe | `npx playwright test` | 22 個測試全部通過（desktop 21、mobile 1）；加入「隱私」測試前的 21 個另以 `--repeat-each 3` 連續執行 63 次全部通過 |
 | 響應式 | `node scripts/capture-screenshots.mjs` | 42 個「頁面 × 尺寸」組合：水平溢出 0、Console 錯誤 0（`docs/screenshots/results.json`） |
 | 效能 | `node scripts/perf.mjs` | 見下表（`docs/perf-results.json`） |
 | GitHub Actions CI | `.github/workflows/ci.yml` | commit `7281189`：npm ci、型別檢查、lint、單元測試、build、E2E＋axe 全部 success（GitHub ubuntu runner，與本機不同的環境） |
@@ -54,6 +54,7 @@ E2E 使用固定日期 2026-12-14 10:00（Asia/Taipei，`page.clock.setFixedTime
 | 鍵盤 | `N` 開啟表單並聚焦名稱、Tab 25 次焦點仍在對話框內、Esc 關閉、從按鈕開啟時 Esc 後焦點回到按鈕、`/` 聚焦搜尋 |
 | 減少動態 | 模擬 `prefers-reduced-motion: reduce` 時 `--dur-medium` = 0ms |
 | @mobile | 底部導覽、新增交易、「更多」選單、無水平捲動 |
+| 隱私 | 六頁瀏覽＋新增交易＋匯出期間：0 個跨來源請求、0 則 Console 訊息；設定頁顯示隱私說明 |
 
 ### 效能（單次執行、headless Chromium、此容器的 CPU；只用於比較不同筆數，不代表使用者裝置）
 
@@ -91,7 +92,7 @@ E2E 使用固定日期 2026-12-14 10:00（Asia/Taipei，`page.clock.setFixedTime
 | A11y | 鍵盤操作（人工） | 人工檢查 | NOT TESTED | 未以實際鍵盤逐頁操作，也未使用螢幕閱讀器 |
 | A11y | 對比與語意（自動） | axe | PASS | 六頁 × 淺／深色 0 個 serious／critical |
 | A11y | 對比與語意（人工） | 人工檢查 | NOT TESTED | axe 無法涵蓋所有 WCAG 條款 |
-| Performance | 大量交易 | 效能測試 | PASS | 5,000 筆無錯誤、無明顯變慢（單次、headless） |
+| Performance | 大量交易 | 效能測試 | PASS | 5,000 筆無 Console 錯誤、各操作約 1 秒內；「新增一筆」約 1.0 秒，比 100–1,000 筆（0.74–0.80 秒）慢約 0.2 秒（單次、headless） |
 | Security | 不可信匯入資料 | 安全測試 | PASS | E2E D3、E2；services.test（公式注入、腳本文字、結構驗證） |
 | CI | GitHub Actions CI | 實際執行 | PASS | commit `7281189` 的 CI（run 49291397602）所有步驟 success，含 E2E＋axe |
 | Deploy | GitHub Pages | 正式網址測試 | BLOCKED | 尚未部署：repo 為私人且未啟用 Pages，需 repo 擁有者在 GitHub 設定（見 PROJECT_STATE） |
