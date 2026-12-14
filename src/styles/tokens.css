@@ -1,0 +1,235 @@
+/*
+ * MARGIN design tokens. Every color, size, radius, shadow and duration used by
+ * components comes from here. Light is the default; [data-theme="dark"] on <html>
+ * switches the whole UI, charts included (charts read these variables).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f3f4f3;
+  --surface: #ffffff;
+  --surface-2: #f7f8f7;
+  --surface-sunken: #eceeec;
+  --surface-elevated: #ffffff;
+  --overlay: rgba(17, 20, 23, 0.45);
+
+  /* Sidebar (graphite) */
+  --sidebar-bg: #1d2124;
+  --sidebar-text: #b9c0c6;
+  --sidebar-text-muted: #9aa3ab;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.1);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+
+  /* Text */
+  --text-primary: #1b1e21;
+  --text-secondary: #545c63;
+  --text-tertiary: #636b72;
+  --text-on-accent: #ffffff;
+
+  /* Lines */
+  --border: #e2e5e3;
+  --border-strong: #c9cfcb;
+  --border-input: #8c948f;
+
+  /* Brand + semantic */
+  --accent: #3d7155;
+  --accent-hover: #335f47;
+  --accent-pressed: #2a4f3b;
+  --accent-soft: #e4eee8;
+  --accent-text: #2f6447;
+  --brand-green: #5f8b70;
+
+  --income: #23784a;
+  --income-soft: #e3f1e8;
+  --expense: #b93a33;
+  --expense-soft: #fbeae8;
+  --transfer: #4b5563;
+  --transfer-soft: #eceff1;
+  --warning: #9a5b00;
+  --warning-fill: #e09a1c;
+  --warning-soft: #fdf2df;
+  --danger: #b93a33;
+  --danger-hover: #a0312b;
+  --danger-soft: #fbeae8;
+  --success: #23784a;
+  --info: #2f5fa8;
+  --info-soft: #e7eef9;
+
+  --focus: #2563eb;
+
+  /* Charts (validated with the dataviz palette validator, see docs/DESIGN_SYSTEM.md) */
+  --chart-income: #2f8a57;
+  --chart-expense: #ec8a7c;
+  --chart-net: #30363d;
+  --chart-grid: #e7e9e8;
+  --chart-axis: #c2c7c4;
+  --chart-cursor: rgba(27, 30, 33, 0.06);
+  --cat-0: #257de0;
+  --cat-1: #f47230;
+  --cat-2: #00b894;
+  --cat-3: #f2a600;
+  --cat-4: #ee7fac;
+  --cat-5: #008a17;
+  --cat-6: #6a4ce2;
+  --cat-7: #ec4647;
+  --cat-8: #8a5a9e;
+  --cat-other: #a3aaaf;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-display: 30px;
+  --lh-display: 38px;
+  --fs-h1: 22px;
+  --lh-h1: 30px;
+  --fs-h2: 17px;
+  --lh-h2: 24px;
+  --fs-h3: 15px;
+  --lh-h3: 22px;
+  --fs-body: 14px;
+  --lh-body: 22px;
+  --fs-small: 13px;
+  --lh-small: 20px;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Spacing scale: 4 8 12 16 20 24 32 40 48 64 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(16, 24, 20, 0.05);
+  --shadow-2: 0 4px 16px rgba(16, 24, 20, 0.1), 0 1px 3px rgba(16, 24, 20, 0.06);
+  --shadow-3: 0 18px 48px rgba(16, 24, 20, 0.18), 0 2px 8px rgba(16, 24, 20, 0.08);
+
+  /* Sizing */
+  --control-h: 38px;
+  --control-h-sm: 32px;
+  --sidebar-w: 236px;
+  --sidebar-w-collapsed: 68px;
+  --header-h: 64px;
+  --mobile-nav-h: 64px;
+
+  /* Motion (see docs/MOTION_SPEC.md) */
+  --dur-instant: 0ms;
+  --dur-fast: 120ms;
+  --dur-normal: 180ms;
+  --dur-medium: 240ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --press-scale: 0.97;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111315;
+  --surface: #1a1d20;
+  --surface-2: #1f2326;
+  --surface-sunken: #15181a;
+  --surface-elevated: #23272b;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --sidebar-bg: #0c0e0f;
+  --sidebar-text: #a9b1b8;
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-active: rgba(255, 255, 255, 0.09);
+
+  --text-primary: #eceff1;
+  --text-secondary: #a8b0b7;
+  --text-tertiary: #8f979e;
+  --text-on-accent: #0d1a12;
+
+  --border: #2b3034;
+  --border-strong: #3b4146;
+  --border-input: #6b7570;
+
+  --accent: #86c29d;
+  --accent-hover: #9bd0af;
+  --accent-pressed: #74b08b;
+  --accent-soft: #1f2e25;
+  --accent-text: #8fcaa5;
+  --brand-green: #6f9d80;
+
+  --income: #6cc790;
+  --income-soft: #1a2e22;
+  --expense: #f08a80;
+  --expense-soft: #351d1b;
+  --transfer: #aab3bb;
+  --transfer-soft: #262b2f;
+  --warning: #f0b24a;
+  --warning-fill: #e5a12f;
+  --warning-soft: #33280f;
+  --danger: #f08a80;
+  --danger-hover: #f5a198;
+  --danger-soft: #351d1b;
+  --success: #6cc790;
+  --info: #8ab4f0;
+  --info-soft: #1b2636;
+
+  --focus: #7aa7ff;
+
+  --chart-income: #23774b;
+  --chart-expense: #e27d72;
+  --chart-net: #d5dade;
+  --chart-grid: #2a2f33;
+  --chart-axis: #474d52;
+  --chart-cursor: rgba(255, 255, 255, 0.06);
+  --cat-0: #338ced;
+  --cat-1: #e76624;
+  --cat-2: #00a888;
+  --cat-3: #d28e05;
+  --cat-4: #e24d8b;
+  --cat-5: #0aac23;
+  --cat-6: #9887ef;
+  --cat-7: #eb6263;
+  --cat-8: #a978bd;
+  --cat-other: #6c757c;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 20px 56px rgba(0, 0, 0, 0.6);
+}
+
+/* Reduced motion: OS preference or the in-app setting. Feedback stays (color /
+   opacity changes are instant), movement and scaling are removed. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    --dur-fast: 0ms;
+    --dur-normal: 0ms;
+    --dur-medium: 0ms;
+    --dur-slow: 0ms;
+    --press-scale: 1;
+  }
+}
+:root[data-motion='reduce'] {
+  --dur-fast: 0ms;
+  --dur-normal: 0ms;
+  --dur-medium: 0ms;
+  --dur-slow: 0ms;
+  --press-scale: 1;
+}

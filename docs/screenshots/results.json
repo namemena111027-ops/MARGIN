@@ -1,0 +1,296 @@
+[
+  {
+    "viewport": "1440×900",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1440x900-overview.png"
+  },
+  {
+    "viewport": "1440×900",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1440x900-transactions.png"
+  },
+  {
+    "viewport": "1440×900",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1440x900-budgets.png"
+  },
+  {
+    "viewport": "1440×900",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1440x900-insights.png"
+  },
+  {
+    "viewport": "1440×900",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1440x900-goals.png"
+  },
+  {
+    "viewport": "1440×900",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1440x900-settings.png"
+  },
+  {
+    "viewport": "1366×768",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1366x768-overview.png"
+  },
+  {
+    "viewport": "1366×768",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1366x768-transactions.png"
+  },
+  {
+    "viewport": "1366×768",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1366×768",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1366×768",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1366×768",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1280×800",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1280x800-overview.png"
+  },
+  {
+    "viewport": "1280×800",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1280x800-transactions.png"
+  },
+  {
+    "viewport": "1280×800",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1280×800",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1280×800",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1280×800",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1024×768",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1024x768-overview.png"
+  },
+  {
+    "viewport": "1024×768",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "1024x768-transactions.png"
+  },
+  {
+    "viewport": "1024×768",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1024×768",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1024×768",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "1024×768",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "768×1024",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "768x1024-overview.png"
+  },
+  {
+    "viewport": "768×1024",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "768x1024-transactions.png"
+  },
+  {
+    "viewport": "768×1024",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "768×1024",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "768×1024",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "768×1024",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "390×844",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "390x844-overview.png"
+  },
+  {
+    "viewport": "390×844",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "390x844-transactions.png"
+  },
+  {
+    "viewport": "390×844",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "390x844-budgets.png"
+  },
+  {
+    "viewport": "390×844",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "390x844-insights.png"
+  },
+  {
+    "viewport": "390×844",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "390x844-goals.png"
+  },
+  {
+    "viewport": "390×844",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "390x844-settings.png"
+  },
+  {
+    "viewport": "375×667",
+    "page": "overview",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "375x667-overview.png"
+  },
+  {
+    "viewport": "375×667",
+    "page": "transactions",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": "375x667-transactions.png"
+  },
+  {
+    "viewport": "375×667",
+    "page": "budgets",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "375×667",
+    "page": "insights",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "375×667",
+    "page": "goals",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  },
+  {
+    "viewport": "375×667",
+    "page": "settings",
+    "overflowPx": 0,
+    "consoleErrors": 0,
+    "screenshot": null
+  }
+]

@@ -1,0 +1,84 @@
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legendRange {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.rows > .row:first-child {
+  border-top: 0;
+}
+
+.rowBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rowTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.rowName {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+
+.rowName:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rowNamePlain {
+  font-weight: var(--fw-medium);
+}
+
+.rowActions {
+  display: flex;
+  gap: 2px;
+}
+
+@media (max-width: 767px) {
+  .row {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+  }
+}

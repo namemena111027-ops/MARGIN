@@ -1,0 +1,167 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  animation: margin-fade-in var(--dur-medium) var(--ease-out);
+  overflow-y: auto;
+}
+
+.backdrop.closing {
+  animation: backdrop-out var(--dur-normal) var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  border: 1px solid var(--border);
+  animation: dialog-in var(--dur-medium) var(--ease-out);
+  transform-origin: 50% 40%;
+}
+
+.closing .dialog {
+  animation: dialog-out var(--dur-normal) var(--ease-in) forwards;
+}
+
+.sm {
+  max-width: 400px;
+}
+.lg {
+  max-width: 640px;
+}
+.xl {
+  max-width: 920px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-3);
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  font-weight: var(--fw-semibold);
+}
+
+.description {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.body {
+  padding: var(--space-2) var(--space-6) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  flex-wrap: wrap;
+}
+
+.footerStart {
+  margin-right: auto;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 767px) {
+  .backdrop {
+    padding: 0;
+    place-items: end stretch;
+  }
+  .dialog,
+  .sm,
+  .lg,
+  .xl {
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    animation: sheet-in var(--dur-slow) var(--ease-out);
+  }
+  .closing .dialog {
+    animation: sheet-out var(--dur-medium) var(--ease-in) forwards;
+  }
+  .header {
+    padding: var(--space-4) var(--space-4) var(--space-2);
+  }
+  .body {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+  .footer {
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+  .footer > button {
+    flex: 1;
+  }
+  .footerStart {
+    flex-basis: 100%;
+  }
+}
