@@ -1,0 +1,250 @@
+/* Shared page layout primitives. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.span3 { grid-column: span 3; }
+.span4 { grid-column: span 4; }
+.span5 { grid-column: span 5; }
+.span6 { grid-column: span 6; }
+.span7 { grid-column: span 7; }
+.span8 { grid-column: span 8; }
+.span12 { grid-column: span 12; }
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.toolbarSpacer {
+  flex: 1;
+}
+
+.pageIntro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.pageIntroText {
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.caption {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--text-secondary);
+}
+
+.linkButton {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-text);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* KPI tiles */
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.kpiLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.kpiValue {
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpiDelta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  min-height: 16px;
+}
+
+.deltaUp,
+.deltaDown,
+.deltaFlat {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.deltaGood {
+  color: var(--income);
+}
+
+.deltaBad {
+  color: var(--expense);
+}
+
+.kpiIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Small stat rows used inside cards */
+.statRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+}
+
+.statRow > :first-child {
+  color: var(--text-secondary);
+}
+
+.statValue {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bigNumber {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: var(--space-4) 0;
+}
+
+.explain {
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin-top: var(--space-3);
+  animation: margin-fade-in var(--dur-normal) var(--ease-out);
+}
+
+.explain ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.2em;
+}
+
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+}
+
+.cardFooterLink {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+/* Responsive */
+@media (max-width: 1279px) {
+  .span3 { grid-column: span 6; }
+  .span4,
+  .span5,
+  .span6,
+  .span7,
+  .span8 { grid-column: span 12; }
+  .lgHalf { grid-column: span 6; }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    gap: var(--space-3);
+  }
+  .stack {
+    gap: var(--space-4);
+  }
+  .span3 { grid-column: span 6; }
+  .lgHalf { grid-column: span 12; }
+  .kpi {
+    padding: var(--space-3) var(--space-4);
+  }
+  .kpiValue {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}

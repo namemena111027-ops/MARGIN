@@ -1,0 +1,134 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--header-h);
+  padding: var(--space-3) var(--space-7);
+}
+
+.titleBlock {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.mobileLogo {
+  display: none;
+  color: var(--text-primary);
+}
+
+.title {
+  white-space: nowrap;
+}
+
+.titleEn {
+  font-size: var(--fs-caption);
+  color: var(--text-tertiary);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+  margin-left: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search {
+  width: 220px;
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  height: var(--control-h);
+  padding: 0 2px;
+}
+
+.monthLabel {
+  min-width: 118px;
+  text-align: center;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding: 0 var(--space-1);
+}
+
+.monthInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.thisMonth {
+  font-size: var(--fs-caption);
+}
+
+@media (max-width: 1279px) {
+  .inner {
+    padding: var(--space-3) var(--space-6);
+  }
+  .search {
+    width: 180px;
+  }
+  .titleEn {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .search {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .inner {
+    padding: var(--space-2) var(--space-4);
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    min-height: 56px;
+  }
+  .mobileLogo {
+    display: flex;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .addLabel,
+  .settingsLink {
+    display: none;
+  }
+  .month {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .monthLabel {
+    flex: 1;
+  }
+  .desktopAdd {
+    display: none;
+  }
+}

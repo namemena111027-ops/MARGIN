@@ -1,0 +1,224 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keyRect {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.keyLine {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.chartWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.tooltip {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-2) var(--space-3);
+  min-width: 168px;
+  font-size: var(--fs-small);
+  line-height: 20px;
+  pointer-events: none;
+}
+
+.tooltipTitle {
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  margin-bottom: 4px;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tooltipValue {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.tooltipName {
+  color: var(--text-secondary);
+  margin-left: auto;
+  padding-left: var(--space-3);
+}
+
+.tableToggle {
+  margin-top: var(--space-2);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dataTable {
+  width: 100%;
+  font-size: var(--fs-small);
+  margin-top: var(--space-2);
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dataTable th:first-child,
+.dataTable td:first-child {
+  text-align: left;
+}
+
+.dataTable th {
+  color: var(--text-secondary);
+  font-weight: var(--fw-medium);
+}
+
+.updating {
+  opacity: 0.55;
+  transition: opacity var(--dur-normal) var(--ease-out);
+}
+
+/* Donut */
+.donutLayout {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.donutBox {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 220px;
+  justify-self: center;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donutCenterLabel {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.donutCenterValue {
+  font-size: 20px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+}
+
+.rankList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rankRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  width: 100%;
+  padding: 7px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.rankRow:hover,
+.rankRow[data-active='true'] {
+  background: var(--surface-sunken);
+}
+
+.rankName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankAmount {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-medium);
+}
+
+.rankShare {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  min-width: 46px;
+  text-align: right;
+  font-size: var(--fs-small);
+}
+
+.rankBar {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.rankBarFill {
+  height: 100%;
+  border-radius: 2px;
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.note {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .donutLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .donutLayout {
+    grid-template-columns: 1fr;
+  }
+  .donutBox {
+    max-width: 200px;
+  }
+}
