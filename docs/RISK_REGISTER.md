@@ -21,5 +21,5 @@
 | R-15 | **月底估算誤導** | 中 | 標示「簡易線性估算，僅供參考」；公式與代入值可展開；固定支出不放大 | projection.test | 中：啟發式規則可能誤判（K-01） |
 | R-16 | **幣別切換造成數值改變** | 低 | 不換算匯率、保持面額；切換前說明；小數位數變少時四捨五入並事先告知 | money.test（rescaleMinor） | 低：USD → TWD 會失去分位數 |
 | R-17 | **部署失敗或未部署** | 高 | 已提供 Pages workflow 與步驟說明 | 無法在此環境驗證 | **高**：目前沒有正式網址（私人 repo、未啟用 Pages） |
-| R-18 | **CI workflow 未實際執行過** | 中 | workflow 只使用本機已驗證過的指令 | 無法讀取 Actions 結果 | 中：Action 版本或 runner 差異可能導致失敗 |
+| R-18 | **部署 workflow 未實際執行過** | 中 | 與 CI 使用相同的建置步驟；CI 已在 GitHub runner 通過 | CI run 49291397602 success；`deploy-pages.yml` 只在 `main` 觸發，尚未執行 | 中：Pages 相關 Action（configure-pages／upload-pages-artifact／deploy-pages）的版本與權限未經實際驗證 |
 | R-19 | **瀏覽器相容性** | 中 | 使用標準 API（`inert`、`color-mix`、`:focus-visible`） | 只測 Chromium | 中：舊版 Safari／Firefox 可能不支援 `inert` 或 `color-mix` |

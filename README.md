@@ -67,7 +67,7 @@ node scripts/perf.mjs                  # 100 / 500 / 1,000 / 5,000 筆交易效�
 要讓它實際上線，需要 repo 擁有者在 GitHub 上完成：
 
 1. **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。
-2. 將程式碼合併到 `main`（或在 Actions 分頁手動執行「Deploy to GitHub Pages」）。
+2. 將程式碼合併到 `main`（workflow 檔案進入預設分支後，也可在 Actions 分頁手動執行「Deploy to GitHub Pages」）。
 3. 私人 repo 使用 GitHub Pages 需要付費方案（GitHub Pro / Team / Enterprise）；免費方案需將 repo 改為公開。詳見 GitHub 官方文件〈About GitHub Pages〉。
 
 目前狀態：**尚未部署**，見 [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md)。

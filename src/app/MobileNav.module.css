@@ -14,9 +14,8 @@
     align-items: stretch;
     height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 98%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    /* Opaque: a translucent bar let chart labels and bars show through. */
+    background: var(--surface);
     border-top: 1px solid var(--border);
   }
 }

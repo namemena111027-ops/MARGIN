@@ -28,6 +28,8 @@ E2E 使用固定日期 2026-12-14 10:00（Asia/Taipei，`page.clock.setFixedTime
 | E2E＋axe | `npx playwright test` | 21 個測試全部通過（desktop 20、mobile 1）；另以 `--repeat-each 3` 連續執行 63 次全部通過 |
 | 響應式 | `node scripts/capture-screenshots.mjs` | 42 個「頁面 × 尺寸」組合：水平溢出 0、Console 錯誤 0（`docs/screenshots/results.json`） |
 | 效能 | `node scripts/perf.mjs` | 見下表（`docs/perf-results.json`） |
+| GitHub Actions CI | `.github/workflows/ci.yml` | commit `7281189`：npm ci、型別檢查、lint、單元測試、build、E2E＋axe 全部 success（GitHub ubuntu runner，與本機不同的環境） |
+| 部署後驗證 | — | **NOT TESTED**：尚未部署（見 PROJECT_STATE「部署狀態」） |
 
 ### E2E 清單
 
@@ -91,7 +93,7 @@ E2E 使用固定日期 2026-12-14 10:00（Asia/Taipei，`page.clock.setFixedTime
 | A11y | 對比與語意（人工） | 人工檢查 | NOT TESTED | axe 無法涵蓋所有 WCAG 條款 |
 | Performance | 大量交易 | 效能測試 | PASS | 5,000 筆無錯誤、無明顯變慢（單次、headless） |
 | Security | 不可信匯入資料 | 安全測試 | PASS | E2E D3、E2；services.test（公式注入、腳本文字、結構驗證） |
-| CI | GitHub Actions CI | 實際執行 | NOT TESTED | 已加入 `.github/workflows/ci.yml`，但此環境無法讀取 Actions 執行結果 |
+| CI | GitHub Actions CI | 實際執行 | PASS | commit `7281189` 的 CI（run 49291397602）所有步驟 success，含 E2E＋axe |
 | Deploy | GitHub Pages | 正式網址測試 | BLOCKED | 尚未部署：repo 為私人且未啟用 Pages，需 repo 擁有者在 GitHub 設定（見 PROJECT_STATE） |
 
 ## 未涵蓋（已知的測試缺口）

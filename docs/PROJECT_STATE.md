@@ -35,7 +35,8 @@ V1、V1.1 與 V1.2 的功能已實作並在本機以自動化測試驗證；**�
 
 - 已加入 `.github/workflows/deploy-pages.yml`（推送到 `main` 或手動觸發 → 型別檢查、lint、單元測試 → 建置 → 部署到 Pages）與 `.github/workflows/ci.yml`。
 - 透過 GitHub API 查到：repo `namemena111027-ops/MARGIN` 為**私人**、擁有者為個人帳號、`has_pages = false`、預設分支 `main`。
-- 此環境無法：啟用 Pages、合併到 `main`（只允許推送到工作分支）、讀取 Actions 執行結果（代理拒絕 Actions API）。因此 **CI 與部署 workflow 都沒有實際執行過**。
+- **CI 已實際執行並通過**：推送 commit `7281189` 後，GitHub Actions 的 CI（run 49291397602）在 GitHub 的 ubuntu runner 上完成 npm ci、型別檢查、lint、單元測試、build、安裝 Playwright 與 E2E＋axe，全部 success（以 Actions API 讀取各步驟結果）。
+- **部署 workflow 沒有執行過**：它只在推送到 `main` 時觸發，而此環境只允許推送到工作分支，也無法啟用 Pages（`has_pages = false`）。因此**沒有正式網址**。
 - 讓網站上線需要 repo 擁有者：
   1. 合併工作分支到 `main`。
   2. Settings → Pages → Source 選 **GitHub Actions**。
