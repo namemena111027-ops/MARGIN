@@ -45,7 +45,7 @@ export function DataManager() {
 
   const exportBackup = () => {
     const text = createBackup(store.getData(), __APP_VERSION__);
-    downloadText(text, `margin-備份-${toLocalISODate().replaceAll('-', '')}.json`, 'application/json');
+    downloadText(text, `margin-backup-${toLocalISODate().replaceAll('-', '')}.json`, 'application/json');
     toast.success('已下載備份檔。請妥善保存，檔案包含你的所有財務紀錄。');
   };
 

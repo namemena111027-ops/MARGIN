@@ -46,7 +46,7 @@ export function parseBackup(text: string): ParseBackupResult {
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, error: '無法讀取檔案：這不是有效的 JSON。請選擇從 MARGIN「匯出完整備份」產生的 .json 檔。' };
+    return { ok: false, error: '無法讀取檔案：這不是有效的 JSON。請選擇從 MARGIN「設定 → 下載備份」產生的 .json 檔。' };
   }
   if (typeof parsed !== 'object' || parsed === null || (parsed as Record<string, unknown>).format !== BACKUP_FORMAT) {
     return { ok: false, error: '這不是 MARGIN 備份檔（缺少 format: "margin-backup"）。' };

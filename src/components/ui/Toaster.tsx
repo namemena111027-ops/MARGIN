@@ -60,7 +60,7 @@ export function Toaster() {
   const toasts = useUI((s) => s.toasts);
   // Rendered outside #root so toasts (e.g. "復原") stay usable while a modal makes #root inert.
   return createPortal(
-    <div className={styles.region} aria-label="通知" aria-live="polite">
+    <div className={styles.region} role="region" aria-label="通知" aria-live="polite">
       {toasts.map((t) => (
         <ToastItem key={t.id} t={t} />
       ))}

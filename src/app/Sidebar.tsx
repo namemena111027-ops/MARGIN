@@ -19,12 +19,13 @@ export function Sidebar() {
   const collapsed = useUI((s) => s.sidebarCollapsed);
   return (
     <aside className={[styles.sidebar, collapsed && styles.isCollapsed].filter(Boolean).join(' ')} aria-label="主要導覽">
-      <a className={styles.brand} href={hrefFor('overview')} aria-label="MARGIN 總覽">
+      <a className={styles.brand} href={hrefFor('overview')}>
         <LogoMark size={30} />
         <span className={styles.brandText}>
           <span className={styles.brandName}>MARGIN</span>
           <span className={styles.brandSub}>Understand where your money goes.</span>
         </span>
+        <span className="sr-only">（前往總覽）</span>
       </a>
       <nav className={styles.nav}>
         {NAV_ITEMS.map(({ name, Icon }) => (

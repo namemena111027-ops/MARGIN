@@ -64,7 +64,7 @@ export function ExportDialog({
     if (rangeError || selection.length === 0) return;
     const csv = transactionsToCsv(selection, { categories, accounts, currency });
     const stamp = toLocalISODate().replaceAll('-', '');
-    downloadText(csv, `margin-交易-${stamp}.csv`, 'text/csv');
+    downloadText(csv, `margin-transactions-${stamp}.csv`, 'text/csv');
     toast.success(`已匯出 ${selection.length} 筆交易`);
     onClose();
   };

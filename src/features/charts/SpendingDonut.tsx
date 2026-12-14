@@ -140,8 +140,11 @@ export function SpendingDonut({
             <>
               <ColorDot colorSlot={s.colorSlot} />
               <span className={styles.rankName}>{s.name}</span>
+              <span className="sr-only">，</span>
               <span className={styles.rankAmount}>{formatMoney(s.value, currency)}</span>
+              <span className="sr-only">，占 </span>
               <span className={styles.rankShare}>{formatPercent(s.share)}</span>
+              {onSelect && <span className="sr-only">，查看交易</span>}
               <span className={styles.rankBar} aria-hidden="true">
                 <span
                   className={styles.rankBarFill}
@@ -162,7 +165,6 @@ export function SpendingDonut({
                   onFocus={() => setHover(s.key)}
                   onBlur={() => setHover(null)}
                   onClick={() => onSelect(s)}
-                  aria-label={`${s.name}，${formatMoney(s.value, currency)}，占 ${formatPercent(s.share)}，查看交易`}
                 >
                   {content}
                 </button>

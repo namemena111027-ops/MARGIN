@@ -170,7 +170,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
               <li>找不到的分類或帳戶會在匯入時自動建立（匯入前會列出）。</li>
               <li>與現有交易完全相同的列預設不勾選；檔案內重複的列會標示但保留，請自行確認。</li>
             </ul>
-            <Button size="sm" variant="ghost" icon={<Download size={14} aria-hidden="true" />} onClick={() => downloadText(CSV_TEMPLATE, 'margin-匯入範本.csv', 'text/csv')}>
+            <Button size="sm" variant="ghost" icon={<Download size={14} aria-hidden="true" />} onClick={() => downloadText(CSV_TEMPLATE, 'margin-import-template.csv', 'text/csv')}>
               下載範本
             </Button>
           </div>
