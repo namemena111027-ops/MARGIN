@@ -78,7 +78,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         return;
       }
       if (e.key !== 'Tab' || !dialogRef.current) return;
-      const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+      const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !el.closest('[inert]') && (el.offsetParent !== null || el === document.activeElement));
       if (items.length === 0) {
         e.preventDefault();
         dialogRef.current.focus();

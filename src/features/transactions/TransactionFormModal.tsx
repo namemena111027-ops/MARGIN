@@ -1,4 +1,4 @@
-import { Trash2, Undo2 } from 'lucide-react';
+import { ChevronDown, Trash2, Undo2 } from 'lucide-react';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -12,7 +12,7 @@ import type { Transaction, TransactionType } from '../../domain/types';
 import { categoryKindFor, refundedAmount, validateTransactionDraft, type DraftField, type TransactionDraft } from '../../domain/validation';
 import { addTransaction, deleteTransaction, restoreTransaction, updateTransaction } from '../../store/actions';
 import { store, useAppData } from '../../store/store';
-import { toast, ui, useUI } from '../../store/ui';
+import { toast, ui, useUI, type TransactionDefaults } from '../../store/ui';
 
 import styles from './TransactionForm.module.css';
 
@@ -51,7 +51,7 @@ export function deleteWithUndo(id: string) {
   return true;
 }
 
-function draftFrom(tx: Transaction | undefined, defaults: { type?: TransactionType; categoryId?: string; date?: string; refundOf?: string } | undefined, ctx: { today: string; currency: ReturnType<typeof store.getData>['settings']['currency'] }): TransactionDraft {
+function draftFrom(tx: Transaction | undefined, defaults: TransactionDefaults | undefined, ctx: { today: string; currency: ReturnType<typeof store.getData>['settings']['currency'] }): TransactionDraft {
   const data = store.getData();
   const firstAccount = data.accounts.find((a) => !a.archived)?.id ?? '';
   if (tx) {
@@ -74,10 +74,10 @@ function draftFrom(tx: Transaction | undefined, defaults: { type?: TransactionTy
   const firstCat = kind ? (data.categories.find((c) => c.kind === kind)?.id ?? '') : '';
   return {
     type,
-    title: original ? `${original.title}退款` : '',
-    amountText: '',
+    title: original ? `${original.title}退款` : defaults?.title ?? '',
+    amountText: defaults?.amountText ?? '',
     categoryId: original?.categoryId ?? defaults?.categoryId ?? firstCat,
-    accountId: original?.accountId ?? firstAccount,
+    accountId: original?.accountId ?? defaults?.accountId ?? firstAccount,
     toAccountId: data.accounts.find((a) => !a.archived && a.id !== firstAccount)?.id ?? '',
     date: defaults?.date ?? ctx.today,
     note: '',
@@ -120,6 +120,7 @@ function TransactionFormDialog() {
   );
   const [errors, setErrors] = useState<Partial<Record<DraftField, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(form.open && form.mode === 'create' && !!form.defaults?.accountId);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const submitting = useRef(false);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -128,6 +129,8 @@ function TransactionFormDialog() {
   const open = liveForm.open;
   const isEdit = form.open && form.mode === 'edit';
   const missing = isEdit && !editing && open;
+  const compact = !isEdit && (draft.type === 'expense' || draft.type === 'income');
+  const showDetails = !compact || expanded;
   const kind = categoryKindFor(draft.type);
   const catOptions = useMemo(() => categories.filter((c) => c.kind === kind), [categories, kind]);
   const accountOptions = accounts.filter((a) => !a.archived || a.id === draft.accountId || a.id === draft.toAccountId);
@@ -168,7 +171,13 @@ function TransactionFormDialog() {
       setErrors(result.errors);
       const order: DraftField[] = ['title', 'amountText', 'categoryId', 'date', 'accountId', 'toAccountId', 'refundOf', 'note', 'tagsText'];
       const first = order.find((f) => result.errors[f]);
-      if (first) fieldRefs.current[first]?.focus();
+      if (first) {
+        if (showDetails || ['title', 'amountText', 'categoryId'].includes(first)) fieldRefs.current[first]?.focus();
+        else {
+          setExpanded(true);
+          requestAnimationFrame(() => fieldRefs.current[first]?.focus());
+        }
+      }
       return;
     }
     submitting.current = true;
@@ -178,6 +187,7 @@ function TransactionFormDialog() {
       setFormError(r.error);
       return;
     }
+    if (form.open && form.mode === 'create' && 'id' in r && typeof r.id === 'string') form.onCreated?.(r.id);
     const v = result.value;
     const txMonth = monthOf(v.date);
     const amountText = formatMoney(v.amount, currency);
@@ -270,7 +280,7 @@ function TransactionFormDialog() {
               )}
             </Field>
 
-            <Field label="金額" error={errors.amountText} className={styles.amount}>
+            <Field label="金額" error={errors.amountText} className={kind ? styles.amount : styles.full}>
               {({ id, describedBy, invalid }) => (
                 <MoneyInput
                   id={id}
@@ -281,21 +291,6 @@ function TransactionFormDialog() {
                   placeholder="0"
                   aria-describedby={describedBy}
                   invalid={invalid}
-                />
-              )}
-            </Field>
-
-            <Field label="日期" error={errors.date}>
-              {({ id, describedBy, invalid }) => (
-                <TextInput
-                  id={id}
-                  ref={ref('date')}
-                  type="date"
-                  value={draft.date}
-                  onChange={(e) => set('date', e.target.value)}
-                  aria-describedby={describedBy}
-                  invalid={invalid}
-                  required
                 />
               )}
             </Field>
@@ -325,75 +320,102 @@ function TransactionFormDialog() {
               </Field>
             )}
 
-            <Field label={draft.type === 'transfer' ? '轉出帳戶' : draft.type === 'income' || draft.type === 'refund' ? '存入帳戶' : '付款帳戶'} error={errors.accountId}>
-              {({ id, describedBy, invalid }) => (
-                <SelectInput id={id} ref={ref('accountId')} value={draft.accountId} onChange={(e) => set('accountId', e.target.value)} aria-describedby={describedBy} invalid={invalid}>
-                  {!draft.accountId && <option value="">請選擇帳戶</option>}
-                  {accountOptions.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}（{ACCOUNT_TYPE_LABEL[a.type]}）
-                    </option>
-                  ))}
-                </SelectInput>
-              )}
-            </Field>
+            {compact && (
+              <button type="button" className={styles.disclosure} aria-expanded={expanded} aria-controls="transaction-details"
+                onClick={() => setExpanded((value) => !value)}>
+                <span>更多選項</span>
+                <small>{accounts.find((a) => a.id === draft.accountId)?.name} · {draft.date === today ? '今天' : formatDate(draft.date, dateFormat)}</small>
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+            )}
+            <div id="transaction-details" className={styles.disclosureBody} inert={!showDetails}>
+              <div className={styles.details}>
+                <Field label="日期" error={errors.date}>
+                  {({ id, describedBy, invalid }) => (
+                    <TextInput
+                      id={id}
+                      ref={ref('date')}
+                      type="date"
+                      value={draft.date}
+                      onChange={(e) => set('date', e.target.value)}
+                      aria-describedby={describedBy}
+                      invalid={invalid}
+                      required
+                    />
+                  )}
+                </Field>
 
-            {draft.type === 'transfer' && (
-              <Field label="轉入帳戶" error={errors.toAccountId}>
-                {({ id, describedBy, invalid }) => (
-                  <SelectInput id={id} ref={ref('toAccountId')} value={draft.toAccountId} onChange={(e) => set('toAccountId', e.target.value)} aria-describedby={describedBy} invalid={invalid}>
-                    <option value="">請選擇帳戶</option>
-                    {accountOptions
-                      .filter((a) => a.id !== draft.accountId)
-                      .map((a) => (
+                <Field label={draft.type === 'transfer' ? '轉出帳戶' : draft.type === 'income' || draft.type === 'refund' ? '存入帳戶' : '付款帳戶'} error={errors.accountId}>
+                  {({ id, describedBy, invalid }) => (
+                    <SelectInput id={id} ref={ref('accountId')} value={draft.accountId} onChange={(e) => set('accountId', e.target.value)} aria-describedby={describedBy} invalid={invalid}>
+                      {!draft.accountId && <option value="">請選擇帳戶</option>}
+                      {accountOptions.map((a) => (
                         <option key={a.id} value={a.id}>
                           {a.name}（{ACCOUNT_TYPE_LABEL[a.type]}）
                         </option>
                       ))}
-                  </SelectInput>
+                    </SelectInput>
+                  )}
+                </Field>
+
+                {draft.type === 'transfer' && (
+                  <Field label="轉入帳戶" error={errors.toAccountId}>
+                    {({ id, describedBy, invalid }) => (
+                      <SelectInput id={id} ref={ref('toAccountId')} value={draft.toAccountId} onChange={(e) => set('toAccountId', e.target.value)} aria-describedby={describedBy} invalid={invalid}>
+                        <option value="">請選擇帳戶</option>
+                        {accountOptions
+                          .filter((a) => a.id !== draft.accountId)
+                          .map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name}（{ACCOUNT_TYPE_LABEL[a.type]}）
+                            </option>
+                          ))}
+                      </SelectInput>
+                    )}
+                  </Field>
                 )}
-              </Field>
-            )}
 
-            {draft.type === 'refund' && (
-              <Field
-                label="原始支出"
-                optional
-                error={errors.refundOf}
-                className={styles.full}
-                hint="列出同類別最近 60 筆。更早的消費可從原交易新增退款，合計不能超過原金額。"
-              >
-                {({ id, describedBy, invalid }) => (
-                  <SelectInput id={id} ref={ref('refundOf')} value={draft.refundOf} onChange={(e) => {
-                    const original = transactions.find((t) => t.id === e.target.value);
-                    setDraft((d) => ({ ...d, refundOf: e.target.value, categoryId: original?.categoryId ?? d.categoryId }));
-                  }} aria-describedby={describedBy} invalid={invalid}>
-                    <option value="">不連結</option>
-                    {refundCandidates.map((t) => {
-                      const left = t.amount - refundedAmount(transactions, t.id, editing?.id);
-                      return (
-                        <option key={t.id} value={t.id} disabled={left <= 0 && t.id !== draft.refundOf}>
-                          {formatDate(t.date, dateFormat)} {t.title} {formatMoney(t.amount, currency)}
-                          {left < t.amount ? `（可退 ${formatMoney(Math.max(left, 0), currency)}）` : ''}
-                        </option>
-                      );
-                    })}
-                  </SelectInput>
+                {draft.type === 'refund' && (
+                  <Field
+                    label="原始支出"
+                    optional
+                    error={errors.refundOf}
+                    className={styles.full}
+                    hint="列出同類別最近 60 筆。更早的消費可從原交易新增退款，合計不能超過原金額。"
+                  >
+                    {({ id, describedBy, invalid }) => (
+                      <SelectInput id={id} ref={ref('refundOf')} value={draft.refundOf} onChange={(e) => {
+                        const original = transactions.find((t) => t.id === e.target.value);
+                        setDraft((d) => ({ ...d, refundOf: e.target.value, categoryId: original?.categoryId ?? d.categoryId }));
+                      }} aria-describedby={describedBy} invalid={invalid}>
+                        <option value="">不連結</option>
+                        {refundCandidates.map((t) => {
+                          const left = t.amount - refundedAmount(transactions, t.id, editing?.id);
+                          return (
+                            <option key={t.id} value={t.id} disabled={left <= 0 && t.id !== draft.refundOf}>
+                              {formatDate(t.date, dateFormat)} {t.title} {formatMoney(t.amount, currency)}
+                              {left < t.amount ? `（可退 ${formatMoney(Math.max(left, 0), currency)}）` : ''}
+                            </option>
+                          );
+                        })}
+                      </SelectInput>
+                    )}
+                  </Field>
                 )}
-              </Field>
-            )}
 
-            <Field label="備註" optional error={errors.note} className={styles.full}>
-              {({ id, describedBy, invalid }) => (
-                <TextArea id={id} ref={ref('note')} value={draft.note} onChange={(e) => set('note', e.target.value)} rows={2} maxLength={500} aria-describedby={describedBy} invalid={invalid} />
-              )}
-            </Field>
+                <Field label="備註" optional error={errors.note} className={styles.full}>
+                  {({ id, describedBy, invalid }) => (
+                    <TextArea id={id} ref={ref('note')} value={draft.note} onChange={(e) => set('note', e.target.value)} rows={2} maxLength={500} aria-describedby={describedBy} invalid={invalid} />
+                  )}
+                </Field>
 
-            <Field label="標籤" optional error={errors.tagsText} className={styles.full} hint="以逗號或空格分隔，例如：旅行, 出差">
-              {({ id, describedBy, invalid }) => (
-                <TextInput id={id} ref={ref('tagsText')} value={draft.tagsText} onChange={(e) => set('tagsText', e.target.value)} aria-describedby={describedBy} invalid={invalid} autoComplete="off" />
-              )}
-            </Field>
+                <Field label="標籤" optional error={errors.tagsText} className={styles.full} hint="以逗號或空格分隔，例如：旅行, 出差">
+                  {({ id, describedBy, invalid }) => (
+                    <TextInput id={id} ref={ref('tagsText')} value={draft.tagsText} onChange={(e) => set('tagsText', e.target.value)} aria-describedby={describedBy} invalid={invalid} autoComplete="off" />
+                  )}
+                </Field>
+              </div>
+            </div>
           </form>
         )}
       </Modal>

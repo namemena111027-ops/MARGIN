@@ -1,5 +1,6 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, FlaskConical, Minus, PiggyBank, Plus, Receipt, Target, Wallet } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, PenLine, Minus, PiggyBank, Plus, Receipt, Target, Wallet } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { prefersReducedMotion } from '../hooks/motion';
 import { navigate } from '../app/router';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 import { Button } from '../components/ui/Button';
@@ -17,10 +18,10 @@ import { buildDonutSlices, SpendingDonut } from '../features/charts/SpendingDonu
 import { InsightDetailModal } from '../features/insights/InsightDetailModal';
 import { InsightList } from '../features/insights/InsightList';
 import { useLookups, useMonthAnalytics, useSettings } from '../features/shared/hooks';
-import { TransactionList } from '../features/transactions/TransactionList';
-import { loadDemoData } from '../store/actions';
+import { TransactionGlyph, TransactionList } from '../features/transactions/TransactionList';
+import { QuickExpense } from '../features/transactions/QuickExpense';
 import { useAppData } from '../store/store';
-import { toast, ui } from '../store/ui';
+import { ui } from '../store/ui';
 import { sortTransactions } from '../domain/query';
 import styles from './pages.module.css';
 import home from './Overview.module.css';
@@ -95,9 +96,47 @@ export default function OverviewPage() {
   const budgetRows = useMemo(() => categoryBudgetRows(a.monthBudgets, a.categories, categoryById), [a.monthBudgets, a.categories, categoryById]);
   const recent = useMemo(() => sortTransactions(a.monthTx, 'date-desc').slice(0, 7), [a.monthTx]);
 
-  if (transactions.length === 0) {
-    return <WelcomeEmpty today={a.today} />;
+  const [quick, setQuick] = useState(false);
+  const [savedId, setSavedId] = useState('');
+  const saved = a.monthTx.find((t) => t.id === savedId && t.type === 'expense');
+  const spent = saved && a.categories.find((item) => item.categoryId === saved.categoryId);
+  const receipt = useRef<HTMLButtonElement>(null);
+  const source = useRef<DOMRect | undefined>(undefined);
+
+  // Only the real category marker travels. Amounts never interpolate through
+  // intermediate numbers, and a failed commit never starts this transition.
+  useLayoutEffect(() => {
+    const start = source.current;
+    source.current = undefined;
+    const glyph = receipt.current?.firstElementChild;
+    if (!start || !glyph?.animate || prefersReducedMotion()) return;
+    const end = glyph.getBoundingClientRect();
+    if (!end.width || Math.abs(start.top - end.top) > innerHeight / 2) return;
+    const tokens = getComputedStyle(glyph);
+    // CSS minifiers can emit .32s for 320ms. WAAPI always expects ms.
+    const time = tokens.getPropertyValue('--dur-slow').trim();
+    const flight = glyph.animate([
+      { transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})` },
+      { transform: 'none' },
+    ], {
+      duration: parseFloat(time) * (time.endsWith('ms') ? 1 : 1000),
+      easing: tokens.getPropertyValue('--ease-travel').trim(),
+    });
+    return () => flight.cancel();
+  }, [savedId]);
+
+  function onSaved(id: string, origin?: DOMRect) {
+    source.current = origin;
+    setQuick(false);
+    setSavedId(id);
+    requestAnimationFrame(() => {
+      const target = document.getElementById('expense-receipt') ?? document.getElementById('month-summary');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'nearest' });
+    });
   }
+
+  if (transactions.length === 0) return <QuickExpense first onSaved={onSaved} />;
 
   const prev = a.hasPreviousData ? a.previous : null;
   const label = a.comparison.label;
@@ -113,7 +152,7 @@ export default function OverviewPage() {
 
   return (
     <div className={styles.stack}>
-      <section className={home.summary} aria-label="本月關鍵數字">
+      <section id="month-summary" tabIndex={-1} className={home.summary} aria-label="本月關鍵數字">
         <Kpi label="本月淨結餘" icon={<Wallet size={16} />} iconTone="var(--accent)" value={a.totals.net} format={signed} testId="kpi-net">
           <span className={styles.kpiDelta}>收入 − 支出，不含轉帳</span>
         </Kpi>
@@ -148,11 +187,24 @@ export default function OverviewPage() {
             {budget ? `${budget.over ? '已超支' : '預算剩餘'} ${money(Math.abs(budget.remaining))}` : '設定本月預算'}
             <ArrowRight size={14} aria-hidden="true" />
           </button>
+          <button className={home.balance} type="button" aria-expanded={quick} onClick={() => {
+            setQuick(!quick);
+            if (!quick) requestAnimationFrame(() => document.getElementById('expense-line')?.focus());
+          }}><PenLine size={14} aria-hidden="true" />{quick ? '收起記帳' : '快速記帳'}</button>
           <span>{a.comparison.partial ? `截至 ${formatDate(a.today, dateFormat)}` : monthLabel} · {prev ? `相較${label}` : '上期資料不足'}
           {a.futureCount > 0 && ` · 總額含 ${a.futureCount} 筆未來交易，比較僅計至區間末日`}
           </span>
         </p>
       </section>
+      {quick ? <QuickExpense first={false} onSaved={onSaved} /> : saved && spent && (
+        <button ref={receipt} id="expense-receipt" key={saved.id} className={home.receipt}
+          onClick={() => ui.openTransactionForm({ mode: 'edit', id: saved.id })}>
+          <TransactionGlyph t={saved} categoryById={categoryById} />
+          <span>{saved.title} <strong>{money(-saved.amount)}</strong></span>
+          <span>{categoryById.get(spent.categoryId)?.name}本月淨支出 <strong>{money(spent.net)}</strong></span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      )}
 
       <div className={home.charts}>
         <Card title="收支趨勢" id="cashflow">
@@ -459,45 +511,6 @@ function GoalsMini({ goals, currency }: { goals: ReturnType<typeof useAppData<im
           })}
         </div>
       )}
-    </Card>
-  );
-}
-
-function WelcomeEmpty({ today }: { today: string }) {
-  const [loading, setLoading] = useState(false);
-  return (
-    <Card>
-      <EmptyState
-        icon={<Wallet size={24} />}
-        title="還沒有任何交易"
-        actions={
-          <>
-            <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => ui.openTransactionForm({ mode: 'create' })}>
-              新增第一筆交易
-            </Button>
-            <Button
-              icon={<FlaskConical size={16} aria-hidden="true" />}
-              loading={loading}
-              onClick={() => {
-                setLoading(true);
-                const r = loadDemoData(today);
-                setLoading(false);
-                if (r.ok) toast.success('已載入範例資料，可隨時在設定中清除。');
-                else toast.error(r.error);
-              }}
-            >
-              載入範例資料
-            </Button>
-            <Button variant="ghost" onClick={() => navigate('transactions', { import: '1' })}>
-              匯入 CSV
-            </Button>
-          </>
-        }
-      >
-        記錄收入與支出後，這裡會顯示本月收支、支出分類、預算進度與趨勢。
-        <br />
-        也可以先載入範例資料，了解各項功能。
-      </EmptyState>
     </Card>
   );
 }

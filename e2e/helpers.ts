@@ -36,6 +36,7 @@ export async function addTransaction(
   if (t.type) await d.getByRole('radio', { name: t.type }).click();
   await d.getByLabel('名稱').fill(t.title);
   await d.getByLabel('金額').fill(t.amount);
+  if ((t.date || t.account) && !await d.getByLabel('日期').isVisible()) await d.getByRole('button', { name: /更多選項/ }).click();
   if (t.date) await d.getByLabel('日期').fill(t.date);
   if (t.category) await d.getByLabel('分類').selectOption({ label: t.category });
   if (t.account) await d.getByLabel(/帳戶/).first().selectOption({ label: t.account });

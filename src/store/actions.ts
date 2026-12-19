@@ -340,29 +340,10 @@ export function updateSettings(patch: Partial<Settings>): CommitResult {
   );
 }
 
-export interface OnboardingSetup {
-  currency: CurrencyCode;
-  accounts: Pick<Account, 'id' | 'name' | 'type' | 'openingBalance'>[];
-  overallBudget: { month: MonthKey; amount: number } | null;
-  firstTransaction: TransactionInput | null;
-}
-
-/** Applies everything chosen in onboarding in ONE commit, so a storage failure leaves nothing half-done. */
-export function finishOnboarding(setup: OnboardingSetup): CommitResult {
-  if (setup.accounts.length === 0) return { ok: false, error: '至少需要一個帳戶' };
-  const stamp = nowTimestamp();
+export function finishOnboarding(): CommitResult {
   return commit(
-    (d) => {
-      const accounts: Account[] = setup.accounts.map((a) => ({ ...a, name: a.name.trim(), archived: false, isDemo: false }));
-      const budgets = setup.overallBudget
-        ? [...d.budgets.filter((b) => !(b.month === setup.overallBudget!.month && b.categoryId === null)), { id: newId('bud'), month: setup.overallBudget.month, categoryId: null, amount: setup.overallBudget.amount, isDemo: false }]
-        : d.budgets;
-      const transactions = setup.firstTransaction
-        ? [...d.transactions, { ...setup.firstTransaction, id: newId('tx'), isDemo: false, createdAt: stamp, updatedAt: stamp }]
-        : d.transactions;
-      return { ...d, accounts, budgets, transactions, settings: { ...d.settings, currency: setup.currency, onboarded: true } };
-    },
-    { action: 'settings.update', summary: `完成初始設定（${setup.accounts.length} 個帳戶${setup.overallBudget ? '、每月總預算' : ''}${setup.firstTransaction ? '、第一筆交易' : ''}）` },
+    (d) => ({ ...d, settings: { ...d.settings, onboarded: true } }),
+    { action: 'settings.update', summary: '開始使用 MARGIN' },
   );
 }
 

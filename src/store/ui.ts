@@ -19,8 +19,18 @@ export interface Toast {
   duration: number;
 }
 
+export interface TransactionDefaults {
+  type?: TransactionType;
+  categoryId?: string;
+  date?: ISODate;
+  refundOf?: string;
+  title?: string;
+  amountText?: string;
+  accountId?: string;
+}
+
 export type OpenTransactionForm =
-  | { mode: 'create'; defaults?: { type?: TransactionType; categoryId?: string; date?: ISODate; refundOf?: string } }
+  | { mode: 'create'; defaults?: TransactionDefaults; onCreated?: (id: string) => void }
   | { mode: 'edit'; id: string };
 
 export type TransactionFormState = { open: false } | ({ open: true } & OpenTransactionForm);

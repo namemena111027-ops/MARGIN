@@ -87,10 +87,6 @@ test('E. 備份 → 重設（二次確認）→ 還原，資料完整回復', as
 
   // Restore from the backup (finish onboarding first).
   await page.getByTestId('onboarding-start').click();
-  await page.getByRole('button', { name: '下一步' }).click();
-  await page.getByRole('button', { name: '下一步' }).click();
-  await page.getByRole('button', { name: '略過' }).click();
-  await page.getByTestId('onboarding-skip-tx').click();
   await page.goto('./#/settings');
   await page.getByTestId('backup-file').setInputFiles(backupPath);
   const restore = dialog(page, '確認還原備份？');
