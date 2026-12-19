@@ -95,7 +95,7 @@
 | PERF-01 | 大量交易 | P1 | 100／500／1,000／5,000 筆可正常操作 | 全部 | — | 無 Console 錯誤；操作時間無明顯隨筆數上升 | S: perf | Tested |
 | SEC-01 | 不可信匯入 | P0 | 匯入內容不執行 HTML／Script；檔案大小與副檔名檢查；備份結構驗證 | 交易、設定 | — | `<img onerror>` 只顯示為文字 | E: D3、E2；U: services.test | Tested |
 | SEC-02 | 無外部傳輸 | P0 | 無任何網路請求；CSP `connect-src 'none'`；不在 Console 輸出資料 | 全部 | — | 原始碼無 fetch／XHR／console | 程式碼搜尋；E2E 隱私（六頁＋新增＋匯出期間 0 個跨來源請求、0 則 Console 訊息；已用注入的外部 fetch／圖片確認此測試會失敗） | Tested |
-| DEP-01 | GitHub Pages 部署 | P0 | 透過 Actions 建置與部署 | — | — | 正式網址可開啟並完成核心流程 | 以 verify-pages 於子目錄演練，正式站另驗 | Tested |
+| DEP-01 | GitHub Pages 部署 | P0 | 透過 Actions 建置與部署 | — | — | 正式網址可開啟並完成核心流程 | 首次發布正式站 28 項通過，WebKit 預載警告已另列 R07 | Verified |
 | EXT-01 | 銀行串接／雲端同步／加密 | — | 不在本版範圍 | — | — | — | — | Not Started（刻意不做） |
 
 ## 0.2 追加驗收

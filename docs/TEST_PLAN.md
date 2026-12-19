@@ -4,7 +4,7 @@
 
 | 類別 | 驗收項目 | 方法與結果範圍 | 狀態 |
 |---|---|---|---|
-| Build | 型別、ESLint、正式建置 | npm run check，入口 index-hjGi1uWV.js | PASS |
+| Build | 型別、ESLint、正式建置 | npm run check，合併樣式後入口 index-CcbiYJKZ.js | PASS |
 | UI | 色彩、層級、主題 | 截圖抽查、深淺色 axe | PASS |
 | UI | 表單、彈窗、鍵盤、失敗狀態 | 元件測試、C、J、K | PASS |
 | UI | 所有控制的每種排列與平台原生選單 | 未完整枚舉 | NOT TESTED |
@@ -28,7 +28,7 @@
 | Privacy | 同源請求、日誌及不信任的檔案 | privacy、D2、D3、E2 | PASS |
 | Browser | Chromium 153、Firefox 155、WebKit 26.6 | verify-pages，1440 × 900 及 390 × 844 | PASS |
 | Browser | 實體 iOS Safari、Android 裝置 | 未使用實機 | NOT TESTED |
-| Deploy | 正式 Pages | 發布前不列為通過。以發布後取得的 verify.json 及本次交付報告為準 | NOT TESTED |
+| Deploy | 正式 Pages | 新版發布後獨立檢查，最終驗收包的 verify.json 和交付報告取代本列 | NOT TESTED |
 
 ## 可核對數據
 
@@ -50,3 +50,9 @@ node scripts/verify-pages.mjs https://namemena111027-ops.github.io/MARGIN/ test-
 ```
 
 正式站驗收須用同一提交建置。測試透過隔離的瀏覽器儲存區建立範例，驗入口、圖表與月份，加 500 元、查預算、檢查重載，改為 730 元並更換分類，刪除後核對統計，走訪六頁與深色主題。失敗時保留失敗紀錄並核對 Actions 與主程式檔名。
+
+## 上線後第一次檢查與改進
+
+- [3b7f082](https://github.com/namemena111027-ops/MARGIN/commit/3b7f082dbc9bad5c2acfa8e54452ced1a4b554c8) 的 [CI](https://github.com/namemena111027-ops/MARGIN/actions/runs/50429995234) 與 [部署](https://github.com/namemena111027-ops/MARGIN/actions/runs/50429995305) 成功。32 個 dist 檔案與正式站逐一比對相同。正式站 28 個 Playwright 案例通過。獨立跨引擎檢查中 Chromium 和 Firefox 通過。WebKit 兩個尺寸的操作都完成，但因為預載警告，嚴格檢查為 FAIL。
+- 原版入口 index-CVR10V3r.js 建立 278 筆含自建交易的測試帳本。同來源載入 0.2 後完整 AppData 與統計相符。再新增 12 筆、切換主題 8 次及重載，筆數與金額吻合。回收後 4 個 JS heap 取樣約 9.14、9.87、10.25、10.49 MiB，事件監聽數相同。短測不足以證明長期穩定。
+- 重現方法為等待引導完成後，將動態樣式請求延後 5.2 秒，在 WebKit 點載入範例，量到淨結餘首次可讀約 6.30 秒且有警告。合併樣式後相同步驟約 0.97 秒且沒有警告。此為控制變因測試，未計入初始 HTML 及共用 CSS，不能當作一般網路加速倍數。

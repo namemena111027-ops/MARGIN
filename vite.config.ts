@@ -40,6 +40,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // Load the small shared stylesheet once. Slow route CSS otherwise delays use of preloaded JS.
+    cssCodeSplit: false,
     sourcemap: false,
     chunkSizeWarningLimit: 700,
   },
