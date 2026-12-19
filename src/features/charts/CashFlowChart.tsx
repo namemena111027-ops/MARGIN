@@ -1,5 +1,5 @@
 import { Table2, ChartColumn } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Bar, CartesianGrid, ComposedChart, Line, Area, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '../../components/ui/Button';
 import { Segmented } from '../../components/ui/misc';
@@ -54,6 +54,7 @@ export function CashFlowChart({
   const [showTable, setShowTable] = useState(false);
   const colors = useThemeColors();
   const reduced = useReducedMotion();
+  const hatch = useId();
 
   const monthly = useMemo<MonthPoint[]>(
     () => (range === 'month' ? [] : monthlySeries(transactions, lastMonths(month, Number(range)))),
@@ -105,7 +106,7 @@ export function CashFlowChart({
         <div className={styles.legend} style={{ marginBottom: 0 }} aria-hidden="true">
           {legend.map((l) => (
             <span key={l.key} className={styles.legendItem}>
-              <span className={l.shape === 'line' ? styles.keyLine : styles.keyRect} style={{ background: l.color }} />
+              <span className={l.shape === 'line' ? styles.keyLine : styles.keyRect} style={{ backgroundColor: l.color }} data-key={l.key} data-range={range} />
               {l.label}
             </span>
           ))}
@@ -164,14 +165,20 @@ export function CashFlowChart({
                   stroke={colors['chart-income']} strokeWidth={2.5} fill="url(#incomeWash)" fillOpacity={1}
                   dot={daily.length === 1} activeDot={{ r: 4 }} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
                 <Line type="monotone" dataKey="cumulativeExpense" name="累計支出"
-                  stroke={colors['chart-expense']} strokeWidth={2.5}
+                  stroke={colors['chart-expense']} strokeDasharray="8 4" strokeWidth={2.5}
                   dot={daily.length === 1} activeDot={{ r: 4 }} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
                 <Line type="monotone" dataKey="cumulativeNet" name="累計結餘"
-                  stroke={colors['chart-net']} strokeDasharray="5 4" strokeWidth={2}
+                  stroke={colors['chart-net']} strokeDasharray="1 5" strokeLinecap="round" strokeWidth={2.6}
                   dot={daily.length === 1} activeDot={{ r: 4 }} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
               </ComposedChart>
             ) : (
               <ComposedChart data={monthlyChart} margin={{ top: 8, right: 8, bottom: 0, left: 4 }} barGap={2} barCategoryGap="28%">
+                <defs>
+                  <pattern id={hatch} patternUnits="userSpaceOnUse" width="7" height="7">
+                    <rect width="7" height="7" fill={colors['chart-expense']} />
+                    <path d="M-1 1L1 -1 M0 7L7 0 M6 8L8 6" stroke={colors.surface} strokeWidth="1.5" />
+                  </pattern>
+                </defs>
                 <CartesianGrid strokeDasharray="3 4" vertical={false} stroke={colors['chart-grid']} />
                 <XAxis
                   dataKey="month"
@@ -204,7 +211,7 @@ export function CashFlowChart({
                   }}
                 />
                 <Bar dataKey="income" name="收入" fill={colors['chart-income']} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
-                <Bar dataKey="expense" name="支出" fill={colors['chart-expense']} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
+                <Bar dataKey="expense" name="支出" fill={`url(#${hatch})`} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
                 <Line
                   type="monotone"
                   dataKey="net"

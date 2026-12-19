@@ -48,7 +48,7 @@
   height: var(--control-h);
   padding: 0 var(--space-3);
   border-radius: var(--control-corner);
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   border: 1px solid var(--border-input);
   background: var(--surface);
   color: var(--text-primary);

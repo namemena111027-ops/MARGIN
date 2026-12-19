@@ -78,6 +78,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-c);
   display: inline-grid;
   place-items: center;
   background: var(--transfer-soft);

@@ -67,7 +67,7 @@ for (const engine of [chromium, firefox, webkit]) {
         const income = await amount('kpi-income');
         assert.equal(income-expense,net);
         await page.locator('#cashflow .recharts-surface').first().waitFor();
-        await page.locator('#breakdown .recharts-sector').first().waitFor();
+        await page.locator('#breakdown [data-slice]').first().waitFor();
         await page.waitForTimeout(750);
         await page.screenshot({ path: prefix+'.png' });
         await page.screenshot({ path: prefix+'-full.png', fullPage: true });

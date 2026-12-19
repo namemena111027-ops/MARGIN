@@ -17,7 +17,7 @@
 
 .dialog {
   position: relative;
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   width: 100%;
   max-width: 480px;
   max-height: calc(100dvh - 48px);
@@ -85,6 +85,7 @@
   border-top: 1px solid var(--border);
   background: var(--surface-2);
   border-radius: 0 0 var(--dialog-corner) var(--dialog-corner);
+  corner-shape: var(--corner-c);
   flex-wrap: wrap;
 }
 

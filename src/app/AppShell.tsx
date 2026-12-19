@@ -7,7 +7,7 @@ import { Banners } from './Banners';
 import { Header } from './Header';
 import { MobileNav } from './MobileNav';
 import { PageFallback } from './PageFallback';
-import { navigate, ROUTE_TITLES, useRoute, type RouteName } from './router';
+import { navigate, routeDirection, ROUTE_TITLES, useRoute, type RouteName } from './router';
 import OverviewPage from '../pages/OverviewPage';
 import { Sidebar } from './Sidebar';
 
@@ -81,7 +81,7 @@ export function AppShell() {
         <main id="main" tabIndex={-1} className={styles.content} style={{ outline: 'none' }}>
           <Banners />
           <Suspense fallback={<PageFallback />}>
-            <div key={route.name} className={styles.page}>
+            <div key={route.name} className={styles.page} data-direction={routeDirection(route.name)}>
               <Page />
             </div>
           </Suspense>

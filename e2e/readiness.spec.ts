@@ -27,7 +27,7 @@ test('@mobile 圖表尚未下載也能記下第一筆，圖表就緒後顯示同
   } finally {
     resume();
   }
-  await expect(page.locator('#breakdown .recharts-sector').first()).toBeVisible();
+  await expect(page.locator('#breakdown [data-slice]').first()).toBeVisible();
   await expect(page.locator('#breakdown')).toContainText('$65');
   await page.reload();
   await expect(page.getByTestId('kpi-expense')).toContainText('$65');

@@ -1,4 +1,4 @@
-import { Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button, IconButton } from '../../components/ui/Button';
 import { ctl, Field, SelectInput, TextInput } from '../../components/ui/Field';
@@ -13,6 +13,7 @@ import { useAppData } from '../../store/store';
 import { toast } from '../../store/ui';
 import styles from './settings.module.css';
 
+const COLOR_NAMES = ['湖藍', '琥珀', '青綠', '紫羅蘭', '橘紅', '靛藍', '松綠', '玫瑰', '薰衣草', '中性灰'];
 const SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, -1];
 
 type Target = { mode: 'create'; kind: CategoryKind } | { mode: 'edit'; category: Category };
@@ -162,14 +163,16 @@ function CategoryDialog({ target, onClose }: { target: Target | null; onClose: (
                 type="button"
                 role="radio"
                 aria-checked={slot === s}
-                aria-label={s === -1 ? '中性灰' : `顏色 ${i + 1}`}
+                aria-label={COLOR_NAMES[i]} title={COLOR_NAMES[i]}
                 className={styles.swatch}
                 style={{ background: categoryColorVar(s) }}
                 onClick={() => setSlot(s)}
-              />
+              >
+                {slot === s && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+              </button>
             ))}
           </div>
-          <p className={styles.settingHint}>圖表依分類固定配色；超過 9 個分類時建議共用中性灰，避免顏色難以分辨。</p>
+          <p className={styles.settingHint}>目前選用{COLOR_NAMES[SLOTS.indexOf(slot)]}。環圖也會用符號對應分類清單。</p>
         </div>
         <div>
           <span className={styles.fieldLabel} id="cat-icon-label">

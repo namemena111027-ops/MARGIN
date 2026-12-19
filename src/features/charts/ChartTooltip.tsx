@@ -15,7 +15,7 @@ export function ChartTooltipBox({ title, rows, footer }: { title: string; rows: 
       <div className={styles.tooltipTitle}>{title}</div>
       {rows.map((r) => (
         <div key={r.key} className={styles.tooltipRow}>
-          <span className={r.shape === 'line' ? styles.keyLine : styles.keyRect} style={{ background: r.color }} aria-hidden="true" />
+          <span className={r.shape === 'line' ? styles.keyLine : styles.keyRect} style={{ backgroundColor: r.color }} data-key={r.key} data-range={rows[0]?.shape === 'line' ? 'month' : undefined} aria-hidden="true" />
           <span className={styles.tooltipValue}>{r.value}</span>
           <span className={styles.tooltipName}>{r.name}</span>
         </div>

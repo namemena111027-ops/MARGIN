@@ -124,6 +124,25 @@ export default function OverviewPage() {
     setShowDetail(true);
   }
   const [quick, setQuick] = useState(false);
+  // Measure the actual displacement once, including an interrupted movement.
+  const reports = useRef<HTMLDivElement>(null);
+  const previousTop = useRef<number | undefined>(undefined);
+  function changeQuick(next: boolean) {
+    previousTop.current = reports.current?.getBoundingClientRect().top;
+    setQuick(next);
+  }
+  useLayoutEffect(() => {
+    const group = reports.current;
+    const before = previousTop.current;
+    previousTop.current = undefined;
+    if (!group?.animate || before === undefined || prefersReducedMotion()) return;
+    const travel = before - group.getBoundingClientRect().top;
+    if (!travel) return;
+    const shift = group.animate([{ transform: `translateY(${travel}px)` }, { transform: 'none' }],
+      { duration: 280, easing: getComputedStyle(group).getPropertyValue('--ease-shift').trim() });
+    return () => shift.cancel();
+  }, [quick]);
+
   const [savedId, setSavedId] = useState('');
   const saved = a.monthTx.find((t) => t.id === savedId && t.type === 'expense');
   const spent = saved && a.categories.find((item) => item.categoryId === saved.categoryId);
@@ -154,7 +173,7 @@ export default function OverviewPage() {
 
   function onSaved(id: string, origin?: DOMRect) {
     source.current = origin;
-    setQuick(false);
+    changeQuick(false);
     setSavedId(id);
     requestAnimationFrame(() => {
       const target = document.getElementById('expense-receipt') ?? document.getElementById('month-summary');
@@ -216,7 +235,7 @@ export default function OverviewPage() {
             <ArrowRight size={14} aria-hidden="true" />
           </button>
           <button className={home.balance} type="button" aria-expanded={quick} onClick={() => {
-            setQuick(!quick);
+            changeQuick(!quick);
             if (!quick) requestAnimationFrame(() => document.getElementById('expense-line')?.focus());
           }}><PenLine size={14} aria-hidden="true" />{quick ? '收起記帳' : '快速記帳'}</button>
           <span>{a.comparison.partial ? `截至 ${formatDate(a.today, dateFormat)}` : monthLabel} · {prev ? `相較${label}` : '上期資料不足'}
@@ -236,112 +255,114 @@ export default function OverviewPage() {
         </button>
       )}
 
-      <ChartBoundary>
-        <Suspense fallback={
-          <div className={home.charts} role="status">
-            <Card title="收支趨勢"><span className="sr-only">正在載入圖表</span><Skeleton height={288} /></Card>
-            <Card title="支出分類"><Skeleton height={288} /></Card>
-          </div>
-        }>
-          <OverviewCharts analytics={a} isFuture={isFuture} />
-        </Suspense>
-      </ChartBoundary>
-
-      <div className={home.lower}>
-        <MarginCard a={a} currency={currency} isFuture={isFuture} />
-        <Card
-          title="預算進度"
-          id="budget-progress"
-          actions={
-            <button type="button" className={styles.linkButton} onClick={() => navigate('budgets')}>
-              管理預算 <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          }
-        >
-          {budgetRows.length === 0 ? (
-            <EmptyState
-              compact
-              icon={<Target size={20} />}
-              title="尚未設定分類預算"
-              actions={
-                <Button size="sm" onClick={() => navigate('budgets')}>
-                  設定預算
-                </Button>
-              }
-            >
-              設定每月分類預算後，可追蹤使用率與剩餘額度。
-            </EmptyState>
-          ) : (
-            <BudgetProgressList rows={budgetRows} currency={currency} limit={5} />
-          )}
-          {budgetRows.length > 5 && (
-            <p className={styles.caption} style={{ marginTop: 12 }}>
-              另有 {budgetRows.length - 5} 個分類預算，請至預算管理查看。
-            </p>
-          )}
-        </Card>
-      </div>
-
-      <div className={styles.grid}>
-        <Card
-          className={styles.span7}
-          title="最近交易"
-          flush
-          id="recent"
-          actions={
-            <button type="button" className={styles.linkButton} onClick={() => navigate('transactions', { month: a.month })}>
-              全部交易 <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          }
-        >
-          {recent.length === 0 ? (
-            <div style={{ padding: '0 20px 20px' }}>
-              <EmptyState
-                compact
-                icon={<Receipt size={20} />}
-                title={`${monthLabel}沒有交易`}
-                actions={
-                  <Button size="sm" variant="primary" icon={<Plus size={14} aria-hidden="true" />} onClick={() => ui.openTransactionForm({ mode: 'create' })}>
-                    新增交易
-                  </Button>
-                }
-              />
+      <div ref={reports} className={styles.stack}>
+        <ChartBoundary>
+          <Suspense fallback={
+            <div className={home.charts} role="status">
+              <Card title="收支趨勢"><span className="sr-only">正在載入圖表</span><Skeleton height={288} /></Card>
+              <Card title="支出分類"><Skeleton height={288} /></Card>
             </div>
-          ) : (
-            <TransactionList
-              transactions={recent}
-              categoryById={categoryById}
-              accountById={accountById}
-              currency={currency}
-              dateFormat={dateFormat}
-              ariaLabel="最近交易"
-            />
-          )}
-        </Card>
-        <div className={`${styles.span5} ${styles.column}`}>
+          }>
+            <OverviewCharts analytics={a} isFuture={isFuture} />
+          </Suspense>
+        </ChartBoundary>
+
+        <div className={home.lower}>
+          <MarginCard a={a} currency={currency} isFuture={isFuture} />
           <Card
-            title="資料洞察"
-            id="insights"
+            title="預算進度"
+            id="budget-progress"
             actions={
-              insights.status === 'ok' && insights.insights.length > 4 ? (
-                <button type="button" className={styles.linkButton} onClick={() => navigate('insights')}>
-                  全部 {insights.insights.length} 則 <ArrowRight size={14} aria-hidden="true" />
-                </button>
-              ) : undefined
+              <button type="button" className={styles.linkButton} onClick={() => navigate('budgets')}>
+                管理預算 <ArrowRight size={14} aria-hidden="true" />
+              </button>
             }
           >
-            {insights.status === 'insufficient' ? (
-              <p className={styles.muted} data-testid="insights-insufficient">
-                {insights.reason}
-              </p>
+            {budgetRows.length === 0 ? (
+              <EmptyState
+                compact
+                icon={<Target size={20} />}
+                title="尚未設定分類預算"
+                actions={
+                  <Button size="sm" onClick={() => navigate('budgets')}>
+                    設定預算
+                  </Button>
+                }
+              >
+                設定每月分類預算後，可追蹤使用率與剩餘額度。
+              </EmptyState>
             ) : (
-              <InsightList insights={insights.insights} limit={4} onOpen={setOpenInsight} />
+              <BudgetProgressList rows={budgetRows} currency={currency} limit={5} />
+            )}
+            {budgetRows.length > 5 && (
+              <p className={styles.caption} style={{ marginTop: 12 }}>
+                另有 {budgetRows.length - 5} 個分類預算，請至預算管理查看。
+              </p>
             )}
           </Card>
-          <GoalsMini goals={goals} currency={currency} />
         </div>
-      </div>
 
+        <div className={styles.grid}>
+          <Card
+            className={styles.span7}
+            title="最近交易"
+            flush
+            id="recent"
+            actions={
+              <button type="button" className={styles.linkButton} onClick={() => navigate('transactions', { month: a.month })}>
+                全部交易 <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            }
+          >
+            {recent.length === 0 ? (
+              <div style={{ padding: '0 20px 20px' }}>
+                <EmptyState
+                  compact
+                  icon={<Receipt size={20} />}
+                  title={`${monthLabel}沒有交易`}
+                  actions={
+                    <Button size="sm" variant="primary" icon={<Plus size={14} aria-hidden="true" />} onClick={() => ui.openTransactionForm({ mode: 'create' })}>
+                      新增交易
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <TransactionList
+                transactions={recent}
+                categoryById={categoryById}
+                accountById={accountById}
+                currency={currency}
+                dateFormat={dateFormat}
+                ariaLabel="最近交易"
+              />
+            )}
+          </Card>
+          <div className={`${styles.span5} ${styles.column}`}>
+            <Card
+              title="資料洞察"
+              id="insights"
+              actions={
+                insights.status === 'ok' && insights.insights.length > 4 ? (
+                  <button type="button" className={styles.linkButton} onClick={() => navigate('insights')}>
+                    全部 {insights.insights.length} 則 <ArrowRight size={14} aria-hidden="true" />
+                  </button>
+                ) : undefined
+              }
+            >
+              {insights.status === 'insufficient' ? (
+                <p className={styles.muted} data-testid="insights-insufficient">
+                  {insights.reason}
+                </p>
+              ) : (
+                <InsightList insights={insights.insights} limit={4} onOpen={setOpenInsight} />
+              )}
+            </Card>
+            <GoalsMini goals={goals} currency={currency} />
+          </div>
+        </div>
+
+      </div>
       <InsightDetailModal insight={openInsight} onClose={() => setOpenInsight(null)} />
     </div>
   );

@@ -2,10 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--chrome);
-  -webkit-backdrop-filter: var(--chrome-filter);
-  backdrop-filter: var(--chrome-filter);
-  border-bottom: 1px solid var(--chrome-edge);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   padding-top: env(safe-area-inset-top);
 }
 
@@ -57,7 +55,8 @@
   gap: 2px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-full);
+  border-radius: var(--control-corner);
+  corner-shape: var(--corner-c);
   min-height: var(--control-h);
   padding: 0 2px;
 }
@@ -65,7 +64,8 @@
 .monthLabel {
   background: transparent;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--control-corner);
+  corner-shape: var(--corner-c);
   min-height: var(--control-h-sm);
   display: flex;
   align-items: center;
@@ -81,8 +81,7 @@
 }
 
 .monthLabel:hover, .monthLabel:active { background: var(--surface-sunken); }
-.month > button { border-radius: var(--radius-full); }
-.actions .desktopAdd { border-radius: var(--radius-full); }
+.month > button { border-radius: var(--mini-corner); }
 @media (max-width: 365px) { .titleBlock .mobileLogo {display: none;} .monthLabel {font-size: .75rem;} }
 .thisMonth {
   font-size: var(--fs-caption);

@@ -9,10 +9,6 @@
 
   /* Surfaces */
   --bg: #f3f5f5;
-  --chrome: var(--surface);
-  --chrome-edge: var(--border);
-  --chrome-filter: none;
-  --rim: inset 0 1px 0 rgba(255,255,255,.16);
   --float: 0 8px 26px rgb(8 39 32 / .11), 0 1px 4px rgb(8 39 32 / .08);
   --surface: #ffffff;
   --surface-2: #f7f9f8;
@@ -48,14 +44,14 @@
   --accent-text: #1b654f;
   --brand-green: #59af8a;
 
-  --income: #157351;
-  --income-soft: #e3f1e8;
-  --expense: #b3453a;
-  --expense-soft: #fbeae8;
+  --income: #105c92;
+  --income-soft: #e3f1ff;
+  --expense: #a43e16;
+  --expense-soft: #ffede3;
   --transfer: #4b5563;
   --transfer-soft: #eceff1;
   --warning: #9a5b00;
-  --warning-fill: #d79735;
+  --warning-fill: #af6a05;
   --warning-soft: #fdf2df;
   --danger: #b93a33;
   --danger-hover: #a0312b;
@@ -67,22 +63,22 @@
   --focus: #2563eb;
 
   /* Stable category slots across all charts and ledgers. */
-  --chart-income: #218663;
-  --chart-expense: #cf684f;
+  --chart-income: #1766a3;
+  --chart-expense: #bc4e1b;
   --chart-net: #243e3a;
   --chart-grid: #e7e9e8;
   --chart-axis: #d1dfda;
   --chart-cursor: rgba(27, 30, 33, 0.06);
-  --cat-0: #688cbf;
-  --cat-1: #ecae55;
-  --cat-2: #79baa2;
-  --cat-3: #bd8245;
-  --cat-4: #df866d;
-  --cat-5: #568a68;
-  --cat-6: #2a826d;
-  --cat-7: #bd6378;
-  --cat-8: #9483bd;
-  --cat-other: #a5b6b0;
+  --cat-0: #3e70ad;
+  --cat-1: #b26a10;
+  --cat-2: #248578;
+  --cat-3: #905cb2;
+  --cat-4: #c04d32;
+  --cat-5: #596ba1;
+  --cat-6: #087465;
+  --cat-7: #b44677;
+  --cat-8: #7662af;
+  --cat-other: #65747c;
 
   /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial, sans-serif;
@@ -119,17 +115,20 @@
 
   /* Radius */
   --radius-xs: 6px;
-  --radius-sm: calc(var(--control-h) * .25);
+  --radius-sm: calc(var(--control-h) * var(--corner-share));
   --radius-md: 14px;
   --radius-lg: 21px;
   --radius-full: 999px;
 
   --radius-xl: 28px;
-  --corner-factor: 1;
+  /* Reference C. Fit to the stroke center, not the outside of the ink. */
+  --corner-c: superellipse(1.2342);
+  --corner-share: .313;
+  --corner-factor: 1.20;
   --card-corner: calc(var(--radius-lg) * var(--corner-factor));
   --dialog-corner: calc(var(--radius-xl) * var(--corner-factor));
-  --control-corner: calc(var(--control-h) * .26 * var(--corner-factor));
-  --mini-corner: calc(var(--control-h-sm) * .27 * var(--corner-factor));
+  --control-corner: calc(var(--control-h) * var(--corner-share));
+  --mini-corner: calc(var(--control-h-sm) * var(--corner-share));
   --font-figures: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, var(--font-sans);
   --ease-travel: cubic-bezier(.124, 1, .332, 1);
   --ease-data: cubic-bezier(.28, .12, .18, 1);
@@ -159,7 +158,10 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(.20,.85,.30,1.045);
-  --press-scale: .982;
+  --press-scale: .968;
+  --ease-focus: cubic-bezier(.24,.87,.27,1.18);
+  --ease-shift: cubic-bezier(.26,.05,.18,1);
+  --dur-trace: 560ms;
 }
 
 :root[data-theme='dark'] {
@@ -194,14 +196,14 @@
   --accent-text: #8fcaa5;
   --brand-green: #6f9d80;
 
-  --income: #6cc790;
-  --income-soft: #1a2e22;
-  --expense: #f08a80;
-  --expense-soft: #351d1b;
+  --income: #8dccff;
+  --income-soft: #182e40;
+  --expense: #ffad7e;
+  --expense-soft: #3e261d;
   --transfer: #aab3bb;
   --transfer-soft: #262b2f;
   --warning: #f0b24a;
-  --warning-fill: #e5a12f;
+  --warning-fill: #efb553;
   --warning-soft: #33280f;
   --danger: #f08a80;
   --danger-hover: #f5a198;
@@ -212,22 +214,22 @@
 
   --focus: #7aa7ff;
 
-  --chart-income: #23774b;
-  --chart-expense: #e27d72;
+  --chart-income: #7ac1ff;
+  --chart-expense: #ff995f;
   --chart-net: #d5dade;
   --chart-grid: #2a2f33;
   --chart-axis: #474d52;
   --chart-cursor: rgba(255, 255, 255, 0.06);
-  --cat-0: #338ced;
-  --cat-1: #e76624;
-  --cat-2: #00a888;
-  --cat-3: #d28e05;
-  --cat-4: #e24d8b;
-  --cat-5: #0aac23;
-  --cat-6: #9887ef;
-  --cat-7: #eb6263;
-  --cat-8: #a978bd;
-  --cat-other: #6c757c;
+  --cat-0: #8dbdff;
+  --cat-1: #f2ba62;
+  --cat-2: #69cebc;
+  --cat-3: #c699fa;
+  --cat-4: #ff946f;
+  --cat-5: #a5b9ff;
+  --cat-6: #58c7ab;
+  --cat-7: #f190b8;
+  --cat-8: #bba3ff;
+  --cat-other: #a0b1be;
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.45);
@@ -253,29 +255,33 @@
   --press-scale: 1;
 }
 
-@supports (corner-shape: superellipse(1.23)) {
-  :root { --corner-factor: 1.16; }
-}
-
-/* Navigation stays legible with no filter support or increased contrast. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    :root {
-      --chrome: color-mix(in srgb, var(--surface-elevated) 89%, transparent);
-      --chrome-edge: color-mix(in srgb, var(--border-strong) 65%, transparent);
-      --chrome-filter: saturate(1.25) blur(18px);
-    }
-  }
-}
 @media (prefers-contrast: more), (forced-colors: active) {
   :root, :root[data-theme=dark] {
     --border: var(--text-primary);
     --border-strong: var(--text-primary);
     --border-input: var(--text-primary);
-    --chrome: var(--surface);
-    --chrome-filter: none;
-    --chrome-edge: var(--text-primary);
     --text-secondary: var(--text-primary);
     --text-tertiary: var(--text-primary);
+  }
+}
+
+/* Non-native engines. Match the diagonal inset for surfaces that must keep
+   overflow, borders or focus outlines. Solid controls can use the cubic fit. */
+@supports not (corner-shape: superellipse(1.2342)) {
+  :root { --corner-share: .273; --corner-factor: 1.045; }
+  :where(button, span) {
+    --reach: calc(var(--control-h) * .313);
+    --k: calc(var(--reach) * .653);
+    --back: calc(-1 * var(--reach));
+    --c-path: shape(from var(--reach) 0,
+      hline to calc(100% - var(--reach)),
+      curve by var(--reach) var(--reach) with var(--k) 0 / var(--reach) calc(var(--reach) - var(--k)),
+      vline to calc(100% - var(--reach)),
+      curve by var(--back) var(--reach) with 0 var(--k) / calc(var(--k) - var(--reach)) var(--reach),
+      hline to var(--reach),
+      curve by var(--back) var(--back) with calc(-1 * var(--k)) 0 / var(--back) calc(var(--k) - var(--reach)),
+      vline to var(--reach),
+      curve by var(--reach) var(--back) with 0 calc(-1 * var(--k)) / calc(var(--reach) - var(--k)) var(--back),
+      close);
   }
 }

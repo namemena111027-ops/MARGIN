@@ -6,7 +6,7 @@
   font-size: var(--fs-small);
   color: var(--paper-ink);
   border-radius: var(--card-corner);
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   padding: var(--space-6);
   background: var(--paper);
   font-variant-numeric: tabular-nums;
@@ -46,7 +46,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--card-corner);
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   box-shadow: var(--shadow-1);
   padding: var(--space-5);
   display: flex;
@@ -90,6 +90,7 @@
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-c);
   box-shadow: var(--shadow-2);
   padding: var(--space-1);
   display: flex;

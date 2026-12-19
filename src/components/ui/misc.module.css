@@ -3,7 +3,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--card-corner);
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   box-shadow: var(--shadow-1);
   min-width: 0;
   display: flex;
@@ -117,6 +117,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
+  corner-shape: var(--corner-c);
   background: var(--surface-sunken);
   color: var(--text-tertiary);
   margin-bottom: var(--space-1);
@@ -180,6 +181,7 @@
   padding: 3px;
   gap: 2px;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-c);
   background: var(--surface-sunken);
   flex-wrap: nowrap;
   max-width: 100%;
@@ -193,6 +195,7 @@
   width: var(--selection-size, 0);
   transform: translateX(var(--selection-x, 0));
   border-radius: calc(var(--radius-sm) - 3px);
+  corner-shape: var(--corner-c);
   background: var(--surface-elevated);
   box-shadow: var(--shadow-1);
   transition: transform var(--dur-medium) var(--ease-travel), width var(--dur-normal) var(--ease-out);
@@ -204,6 +207,7 @@
   height: 28px;
   padding: 0 var(--space-3);
   border-radius: calc(var(--radius-sm) - 3px);
+  corner-shape: var(--corner-c);
   font-size: var(--fs-small);
   font-weight: var(--fw-medium);
   white-space: nowrap;
@@ -227,6 +231,7 @@
 /* Skeleton */
 .skeleton {
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-c);
   background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--surface-2) 50%, var(--surface-sunken) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
@@ -246,6 +251,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-c);
   color: #fff;
 }
 .catIconSoft {

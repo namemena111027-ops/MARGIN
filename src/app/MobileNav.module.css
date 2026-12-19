@@ -12,12 +12,11 @@
     grid-template-columns: repeat(5, minmax(0,1fr));
     height: 68px;
     padding: 5px;
-    border: 1px solid var(--chrome-edge);
-    border-radius: 36px;
-    background: var(--chrome);
-    -webkit-backdrop-filter: var(--chrome-filter);
-    backdrop-filter: var(--chrome-filter);
-    box-shadow: var(--rim), var(--float);
+    border: 1px solid var(--border);
+    border-radius: calc(68px * var(--corner-share));
+    corner-shape: var(--corner-c);
+    background: var(--surface);
+    box-shadow: var(--float);
     isolation: isolate;
   }
 }
@@ -25,7 +24,8 @@
   position: absolute;
   inset: 5px auto 5px 5px;
   width: calc((100% - 10px) / 5);
-  border-radius: 30px;
+  border-radius: calc(68px * var(--corner-share) - 5px);
+  corner-shape: var(--corner-c);
   background: var(--accent-soft);
   transform: translateX(calc(var(--tab) * 100%));
   transition: transform var(--dur-slow) var(--ease-travel);
@@ -49,7 +49,8 @@
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-normal) var(--ease-out);
   min-height: 48px;
   padding: 0;
-  border-radius: 30px;
+  border-radius: calc(68px * var(--corner-share) - 5px);
+  corner-shape: var(--corner-c);
   font-size: clamp(11px,3.2vw,13px);
   line-height: 1.2;
 }
@@ -74,8 +75,8 @@
   justify-self: center;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  corner-shape: superellipse(1.23);
+  border-radius: calc(48px * var(--corner-share));
+  corner-shape: var(--corner-c);
   border: 0;
   background: var(--accent);
   color: var(--text-on-accent);
@@ -105,6 +106,7 @@
   min-height: 52px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
+  corner-shape: var(--corner-c);
   color: var(--text-primary);
   text-decoration: none;
   font-weight: var(--fw-medium);
@@ -116,4 +118,8 @@
   color: var(--accent-text);
   font-weight: 700;
 
+}
+
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) and (not (corner-shape: superellipse(1.2342))) {
+  .add:not(:focus-visible) { --reach: 15px; clip-path: var(--c-path); border-radius: 0; }
 }

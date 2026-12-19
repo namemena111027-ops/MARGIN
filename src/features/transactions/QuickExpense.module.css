@@ -1,13 +1,16 @@
 .entry {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.42fr) minmax(290px, 1fr);
   padding: var(--space-2);
   border-radius: var(--dialog-corner);
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow-1);
-  animation: settle var(--dur-medium) var(--ease-travel);
+  animation: unfold var(--dur-slow) var(--ease-travel);
+  transform-origin: top center;
 }
 
 .writer, .review {
@@ -58,7 +61,7 @@
   position: relative;
   padding: 0 10px;
   border-radius: var(--control-corner);
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   min-height: var(--control-h);
   max-width: 100%;
   background: var(--surface-2);
@@ -72,7 +75,7 @@
 .pickers button { margin-left: auto; }
 .review {
   border-radius: calc(var(--dialog-corner) - var(--space-2));
-  corner-shape: superellipse(1.23);
+  corner-shape: var(--corner-c);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -106,11 +109,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  animation: settle var(--dur-medium) var(--ease-travel);
+  animation: unfold var(--dur-slow) var(--ease-travel);
+  transform-origin: top center;
 }
 .review button { width: min(230px, 100%); height: 48px; font-size: 16px; }
 .review button:disabled { background: var(--surface); color: var(--text-secondary); opacity: 1; }
 .alternatives { justify-content: center; margin-top: var(--space-4); flex-wrap: wrap; }
+@keyframes unfold {
+  from { transform: translateY(-10px) scale(.966); opacity: .3; }
+}
 @keyframes settle { from { transform: translateY(9px); opacity: .2; } }
 @media (max-width: 940px) {
   .entry { grid-template-columns: 100%; }

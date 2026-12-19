@@ -21,10 +21,17 @@ function parse(hash: string): Route {
 }
 
 let current = parse(typeof window !== 'undefined' ? window.location.hash : '');
+let origin = current.name;
+
+export function routeDirection(destination: RouteName) {
+  return Math.sign(ROUTES.indexOf(destination) - ROUTES.indexOf(origin));
+}
+
 const listeners = new Set<() => void>();
 
 if (typeof window !== 'undefined') {
   window.addEventListener('hashchange', () => {
+    origin = current.name;
     current = parse(window.location.hash);
     listeners.forEach((l) => l());
   });

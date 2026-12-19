@@ -47,7 +47,7 @@ function SampleWindow({ today }: { today: string }) {
             </linearGradient>
           </defs>
           <polygon points={`0,54 ${line} ${points.length === 1 ? 0 : 180},54`} fill="url(#fill)" />
-          <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          <polyline pathLength="1" strokeLinecap="round" points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           <circle cx={points.length === 1 ? 0 : 180} cy={50 - 46 * totals.expense / scale} r="3" fill="currentColor" />
         </svg>
       </div>
