@@ -160,3 +160,21 @@ test('A6. 分類圖示從預覽移入回單，打包後的時長仍為 320ms', a
   expect(timing).toBe(320);
   await expect(page.locator('#expense-receipt')).toContainText('餐飲本月淨支出 $65');
 });
+
+test('A7. @mobile 記帳後立刻開啟表單，通知不能蓋住更多選項', async ({ page }) => {
+  await freshApp(page);
+  await page.getByTestId('onboarding-start').click();
+  await page.locator('#expense-line').fill('咖啡 65');
+  await page.getByRole('button', { name: '記下支出' }).tap();
+  await expect(page.locator('#expense-receipt')).toBeVisible();
+  await page.getByRole('button', { name: '新增交易', exact: true }).first().tap();
+  const toggle = page.getByRole('dialog').getByRole('button', { name: /更多選項/ });
+  await expect(toggle).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await toggle.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+  await toggle.tap();
+  await expect(page.getByRole('dialog').getByLabel('日期')).toBeVisible();
+});

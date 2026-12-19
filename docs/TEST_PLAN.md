@@ -57,13 +57,14 @@ node scripts/verify-pages.mjs https://namemena111027-ops.github.io/MARGIN/ test-
 - 原版入口 index-CVR10V3r.js 建立 278 筆含自建交易的測試帳本。同來源載入 0.2 後完整 AppData 與統計相符。再新增 12 筆、切換主題 8 次及重載，筆數與金額吻合。回收後 4 個 JS heap 取樣約 9.14、9.87、10.25、10.49 MiB，事件監聽數相同。短測不足以證明長期穩定。
 - 重現方法為等待引導完成後，將動態樣式請求延後 5.2 秒，在 WebKit 點載入範例，量到淨結餘首次可讀約 6.30 秒且有警告。合併樣式後相同步驟約 0.97 秒且沒有警告。此為控制變因測試，未計入初始 HTML 及共用 CSS，不能當作一般網路加速倍數。
 
-## 2026-12-19 快速記帳增量 · 本機正式建置 index-CfNetd6b.js
+## 2026-12-19 快速記帳增量 · 本機正式建置 index-qGtREjU1.js
 
 | 範圍 | 測試與觀察 | 狀態 |
 |---|---|---|
 | 型別、Lint、單元與元件、打包 | typecheck、lint、vitest、vite build，12 檔 160 項 | PASS |
-| 全流程 | Playwright 共 33 項。A / A2 從啟用到記帳，後設帳戶及預算，重載保留。A3 手機改分類及草稿轉入完整表單。A4 無效輸入與容量已滿。A5 連按及降低動態。A6 確認動畫實際為 320ms | PASS |
+| 全流程 | Playwright 共 34 項。A / A2 從啟用到記帳，後設帳戶及預算，重載保留。A3 手機改分類及草稿轉入完整表單。A4 無效輸入與容量已滿。A5 連按及降低動態。A6 確認動畫實際為 320ms。A7 連續記帳命中按鈕 | PASS |
 | 無障礙 | 快速記帳與詳細表單兩主題 axe 重大和嚴重項，鍵盤焦點與取消 | PASS |
 | 視窗 | node scripts/verify-entry.mjs，自訂 E2E_BASE_URL。Chromium 七尺寸，WebKit 與 Firefox 各 1440 和 390，合計 11 組，含空白、預覽、寫入、重載、收合、展開及關閉，檢查溢位及錯誤 | PASS |
 | 實體手機、Safari、輸入法候選字操作、長時間低階裝置幀率 | 本輪使用自動化瀏覽器及觸控模擬 | NOT TESTED |
 | GitHub Pages 增量 | 部署完成後另核對入口及真實操作 | NOT TESTED |
+| 升級 | 從 cae9a2a 產生含 278 筆交易的本機測試帳本，切換到新版後逐欄比對 AppData 及總額 | PASS |

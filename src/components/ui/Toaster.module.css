@@ -102,3 +102,11 @@
     min-width: 0;
   }
 }
+
+/* A passive success notice must not intercept the next sheet's controls.
+   Errors and time-limited actions such as Undo stay available. */
+@media (max-width: 767px) {
+  :global(body:has(#root[inert])) .success:not(:has(.action)) {
+    display: none;
+  }
+}
