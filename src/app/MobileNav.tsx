@@ -1,5 +1,5 @@
 import { ArrowLeftRight, ChartPie, LayoutDashboard, Menu, Plus, Settings, Target, Wallet } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Modal } from '../components/ui/Modal';
 import { ui } from '../store/ui';
 import { hrefFor, ROUTE_TITLES, useRoute, type RouteName } from './router';
@@ -24,7 +24,9 @@ export function MobileNav() {
   );
   return (
     <>
-      <nav className={styles.nav} aria-label="主要導覽（手機）">
+      <nav className={styles.nav} aria-label="主要導覽（手機）"
+        style={{ '--tab': inMore ? 4 : route.name === 'budgets' ? 3 : route.name === 'transactions' ? 1 : 0 } as CSSProperties}>
+        <span className={styles.indicator} aria-hidden="true" />
         {link('overview', LayoutDashboard)}
         {link('transactions', ArrowLeftRight)}
         <button type="button" className={styles.add} aria-label="新增交易" onClick={() => ui.openTransactionForm({ mode: 'create' })}>

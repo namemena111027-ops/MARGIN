@@ -38,6 +38,7 @@ export type TransactionFormState = { open: false } | ({ open: true } & OpenTrans
 interface UIState {
   today: ISODate;
   month: MonthKey;
+  monthSelection: number;
   toasts: Toast[];
   txForm: TransactionFormState;
   sidebarCollapsed: boolean;
@@ -57,6 +58,7 @@ const initialToday = toLocalISODate();
 let state: UIState = {
   today: initialToday,
   month: monthOf(initialToday),
+  monthSelection: 0,
   toasts: [],
   txForm: { open: false },
   sidebarCollapsed: readCollapsed(),
@@ -77,6 +79,11 @@ export function useUI<T>(selector: (s: UIState) => T): T {
 
 export const ui = {
   get: () => state,
+  // Choosing a month explicitly also exits "all dates" or a custom range,
+  // even if the person selects the same month. Route restoration does not.
+  selectMonth(month: MonthKey) {
+    set({ month, monthSelection: state.monthSelection + 1 });
+  },
   setMonth(month: MonthKey) {
     if (month !== state.month) set({ month });
   },

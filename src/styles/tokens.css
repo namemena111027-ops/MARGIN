@@ -8,7 +8,12 @@
   color-scheme: light;
 
   /* Surfaces */
-  --bg: #f5f7f6;
+  --bg: #f3f5f5;
+  --chrome: var(--surface);
+  --chrome-edge: var(--border);
+  --chrome-filter: none;
+  --rim: inset 0 1px 0 rgba(255,255,255,.16);
+  --float: 0 8px 26px rgb(8 39 32 / .11), 0 1px 4px rgb(8 39 32 / .08);
   --surface: #ffffff;
   --surface-2: #f7f9f8;
   --surface-sunken: #edf1ef;
@@ -62,8 +67,8 @@
   --focus: #2563eb;
 
   /* Stable category slots across all charts and ledgers. */
-  --chart-income: #389574;
-  --chart-expense: #e48b72;
+  --chart-income: #218663;
+  --chart-expense: #cf684f;
   --chart-net: #243e3a;
   --chart-grid: #e7e9e8;
   --chart-axis: #d1dfda;
@@ -84,17 +89,17 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --fs-display: 30px;
   --lh-display: 38px;
-  --fs-h1: 25px;
+  --fs-h1: 1.75rem;
   --lh-h1: 34px;
-  --fs-h2: 19px;
+  --fs-h2: 1.25rem;
   --lh-h2: 28px;
-  --fs-h3: 16px;
+  --fs-h3: 1.0625rem;
   --lh-h3: 24px;
-  --fs-body: 14px;
+  --fs-body: .9375rem;
   --lh-body: 22px;
-  --fs-small: 13px;
+  --fs-small: .84375rem;
   --lh-small: 20px;
-  --fs-caption: 12px;
+  --fs-caption: .78125rem;
   --lh-caption: 16px;
   --fw-regular: 400;
   --fw-medium: 500;
@@ -116,33 +121,33 @@
   --radius-xs: 6px;
   --radius-sm: calc(var(--control-h) * .25);
   --radius-md: 14px;
-  --radius-lg: 18px;
+  --radius-lg: 21px;
   --radius-full: 999px;
 
-  --radius-xl: 24px;
+  --radius-xl: 28px;
   --corner-factor: 1;
   --card-corner: calc(var(--radius-lg) * var(--corner-factor));
   --dialog-corner: calc(var(--radius-xl) * var(--corner-factor));
   --control-corner: calc(var(--control-h) * .26 * var(--corner-factor));
   --mini-corner: calc(var(--control-h-sm) * .27 * var(--corner-factor));
-  --font-figures: "SF Pro Display", "Helvetica Neue", Arial, var(--font-sans);
+  --font-figures: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, var(--font-sans);
   --ease-travel: cubic-bezier(.124, 1, .332, 1);
   --ease-data: cubic-bezier(.28, .12, .18, 1);
   --paper: #e5f1e9;
   --paper-ink: #143e33;
 
   /* Elevation */
-  --shadow-1: 0 2px 4px rgb(23 49 39 / .025);
+  --shadow-1: 0 3px 10px rgb(23 49 39 / .028);
   --shadow-2: 0 4px 16px rgba(16, 24, 20, 0.1), 0 1px 3px rgba(16, 24, 20, 0.06);
   --shadow-3: 0 18px 48px rgba(16, 24, 20, 0.18), 0 2px 8px rgba(16, 24, 20, 0.08);
 
   /* Sizing */
   --control-h: 40px;
   --control-h-sm: 32px;
-  --sidebar-w: 218px;
+  --sidebar-w: 224px;
   --sidebar-w-collapsed: 76px;
-  --header-h: 78px;
-  --mobile-nav-h: 64px;
+  --header-h: 76px;
+  --mobile-nav-h: 78px;
 
   /* Motion (see docs/MOTION_SPEC.md) */
   --dur-instant: 0ms;
@@ -250,4 +255,27 @@
 
 @supports (corner-shape: superellipse(1.23)) {
   :root { --corner-factor: 1.16; }
+}
+
+/* Navigation stays legible with no filter support or increased contrast. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root {
+      --chrome: color-mix(in srgb, var(--surface-elevated) 89%, transparent);
+      --chrome-edge: color-mix(in srgb, var(--border-strong) 65%, transparent);
+      --chrome-filter: saturate(1.25) blur(18px);
+    }
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root, :root[data-theme=dark] {
+    --border: var(--text-primary);
+    --border-strong: var(--text-primary);
+    --border-input: var(--text-primary);
+    --chrome: var(--surface);
+    --chrome-filter: none;
+    --chrome-edge: var(--text-primary);
+    --text-secondary: var(--text-primary);
+    --text-tertiary: var(--text-primary);
+  }
 }

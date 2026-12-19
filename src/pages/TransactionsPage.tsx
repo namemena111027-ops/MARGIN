@@ -63,6 +63,11 @@ export default function TransactionsPage() {
   const key = route.params.toString();
   const month = route.params.get('month');
   useEffect(() => {
+    if (route.params.get('focus') !== 'search') return;
+    const frame = requestAnimationFrame(() => document.getElementById('transactions-search')?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [route.params]);
+  useEffect(() => {
     if (month && isValidMonthKey(month)) ui.setMonth(month);
   }, [month]);
   return <TransactionsView key={key} params={route.params} />;
@@ -84,6 +89,14 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null);
   const [minText, setMinText] = useState('');
   const [maxText, setMaxText] = useState('');
+
+  const selection = useUI(s => s.monthSelection);
+  const [lastSelection, setLastSelection] = useState(selection);
+  if (selection !== lastSelection) {
+    setLastSelection(selection);
+    setState({ ...state, period: 'month', filter: { ...state.filter, start: null, end: null } });
+    setPage(0);
+  }
 
   const { filter, period, tag } = state;
   const deferredText = useDeferredValue(filter.text);

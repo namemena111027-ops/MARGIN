@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, PenLine, Minus, PiggyBank, Plus, Receipt, Target, Wallet } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, ChevronRight, PenLine, Minus, PiggyBank, Plus, Receipt, Target, Wallet } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { prefersReducedMotion } from '../hooks/motion';
 import { navigate } from '../app/router';
@@ -24,6 +24,7 @@ import { useAppData } from '../store/store';
 import { ui } from '../store/ui';
 import { sortTransactions } from '../domain/query';
 import styles from './pages.module.css';
+import { MetricSheet, type Metric } from './MetricSheet';
 import home from './Overview.module.css';
 
 type Polarity = 'up-good' | 'down-good' | 'neutral';
@@ -54,6 +55,7 @@ function Kpi({
   format,
   children,
   testId,
+  onClick,
 }: {
   label: string;
   icon: ReactNode;
@@ -62,18 +64,19 @@ function Kpi({
   format: (v: number) => string;
   children: ReactNode;
   testId: string;
+  onClick: () => void;
 }) {
   return (
-    <div className={home.stat} data-testid={testId}>
+    <button type="button" className={home.stat} data-testid={testId} aria-haspopup="dialog" onClick={onClick}>
       <span className={styles.kpiLabel}>
         <span className={styles.kpiIcon} style={{ background: `color-mix(in srgb, ${iconTone} 14%, transparent)`, color: iconTone }} aria-hidden="true">
           {icon}
         </span>
-        {label}
+        {label} <ChevronRight className={home.chevron} size={15} aria-hidden />
       </span>
       <span className={home.number} data-long={value !== null && format(value).length > 10}>{value === null ? '—' : <AnimatedNumber value={value} format={format} />}</span>
       {children}
-    </div>
+    </button>
   );
 }
 
@@ -96,6 +99,12 @@ export default function OverviewPage() {
   const budgetRows = useMemo(() => categoryBudgetRows(a.monthBudgets, a.categories, categoryById), [a.monthBudgets, a.categories, categoryById]);
   const recent = useMemo(() => sortTransactions(a.monthTx, 'date-desc').slice(0, 7), [a.monthTx]);
 
+  const [metric, setMetric] = useState<Metric>('net');
+  const [showDetail, setShowDetail] = useState(false);
+  function inspect(key: Metric) {
+    setMetric(key);
+    setShowDetail(true);
+  }
   const [quick, setQuick] = useState(false);
   const [savedId, setSavedId] = useState('');
   const saved = a.monthTx.find((t) => t.id === savedId && t.type === 'expense');
@@ -153,13 +162,14 @@ export default function OverviewPage() {
   return (
     <div className={styles.stack}>
       <section id="month-summary" tabIndex={-1} className={home.summary} aria-label="本月關鍵數字">
-        <Kpi label="本月淨結餘" icon={<Wallet size={16} />} iconTone="var(--accent)" value={a.totals.net} format={signed} testId="kpi-net">
+        <Kpi label="本月淨結餘" icon={<Wallet size={16} />} iconTone="var(--accent)" value={a.totals.net} format={signed} testId="kpi-net" onClick={() => inspect('net')}>
           <span className={styles.kpiDelta}>收入 − 支出，不含轉帳</span>
         </Kpi>
-        <Kpi label="本月收入" icon={<ArrowDownRight size={16} />} iconTone="var(--income)" value={a.totals.income} format={money} testId="kpi-income">
+        <div className={home.breakout}>
+        <Kpi label="本月收入" icon={<ArrowDownRight size={16} />} iconTone="var(--income)" value={a.totals.income} format={money} testId="kpi-income" onClick={() => inspect('income')}>
           <Delta change={prev ? compareValues(a.current.income, prev.income) : null} polarity="up-good" label={label} format={money} />
         </Kpi>
-        <Kpi label="本月支出" icon={<ArrowUpRight size={16} />} iconTone="var(--expense)" value={a.totals.expense} format={money} testId="kpi-expense">
+        <Kpi label="本月支出" icon={<ArrowUpRight size={16} />} iconTone="var(--expense)" value={a.totals.expense} format={money} testId="kpi-expense" onClick={() => inspect('expense')}>
           {prev ? (
             <Delta change={compareValues(a.current.expense, prev.expense)} polarity="down-good" label={label} format={money} />
           ) : (
@@ -172,7 +182,7 @@ export default function OverviewPage() {
           iconTone="var(--info)"
           value={a.totals.savingsRate === null ? null : Math.round(a.totals.savingsRate * 1000)}
           format={(v) => formatPercent(v / 1000, 1)}
-          testId="kpi-savings-rate"
+          testId="kpi-savings-rate" onClick={() => inspect('savingsRate')}
         >
           {a.totals.savingsRate === null ? (
             <span className={styles.kpiDelta}>本月尚無收入，無法計算</span>
@@ -182,7 +192,8 @@ export default function OverviewPage() {
             <span className={styles.kpiDelta}>淨現金流 ÷ 收入</span>
           )}
         </Kpi>
-        <p className={home.period}>
+        </div>
+        <div className={home.period}>
           <button className={home.balance} data-over={!!budget?.over} type="button" onClick={() => navigate('budgets')}>
             {budget ? `${budget.over ? '已超支' : '預算剩餘'} ${money(Math.abs(budget.remaining))}` : '設定本月預算'}
             <ArrowRight size={14} aria-hidden="true" />
@@ -194,8 +205,10 @@ export default function OverviewPage() {
           <span>{a.comparison.partial ? `截至 ${formatDate(a.today, dateFormat)}` : monthLabel} · {prev ? `相較${label}` : '上期資料不足'}
           {a.futureCount > 0 && ` · 總額含 ${a.futureCount} 筆未來交易，比較僅計至區間末日`}
           </span>
-        </p>
+        </div>
       </section>
+      <MetricSheet metric={metric} analytics={a} currency={currency} dateFormat={dateFormat}
+        open={showDetail} onClose={() => setShowDetail(false)} />
       {quick ? <QuickExpense first={false} onSaved={onSaved} /> : saved && spent && (
         <button ref={receipt} id="expense-receipt" key={saved.id} className={home.receipt}
           onClick={() => ui.openTransactionForm({ mode: 'edit', id: saved.id })}>

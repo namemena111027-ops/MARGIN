@@ -5,6 +5,8 @@
 }
 
 html {
+  scroll-padding-top: calc(var(--header-h) + 12px);
+  scroll-padding-bottom: 20px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -170,4 +172,14 @@ table {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+@media (max-width: 767px) {
+  html { scroll-padding-bottom: calc(var(--mobile-nav-h) + 18px + env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) {
+  body :is(input, select, textarea):not([type=checkbox], [type=radio]) { font-size: max(16px, 1rem); }
+}
+@media (forced-colors: active) {
+  [aria-current=page], [aria-checked=true], [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
 }

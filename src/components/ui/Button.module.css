@@ -51,9 +51,9 @@
 }
 
 .primary {
+  box-shadow: var(--rim), var(--shadow-1);
   background: var(--accent);
   color: var(--text-on-accent);
-  box-shadow: var(--shadow-1);
 }
 .primary:hover:not(:disabled) {
   background: var(--accent-hover);

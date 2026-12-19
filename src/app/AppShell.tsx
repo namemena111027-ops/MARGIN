@@ -35,9 +35,12 @@ function useShortcuts() {
         ui.openTransactionForm({ mode: 'create' });
       } else if (e.key === '/') {
         const search = document.querySelector<HTMLInputElement>('#transactions-search, #global-search');
-        if (search) {
+        if (search?.getClientRects().length) {
           e.preventDefault();
           search.focus();
+        } else {
+          e.preventDefault();
+          navigate('transactions', { focus: 'search' });
         }
       }
     };

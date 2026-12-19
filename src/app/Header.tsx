@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Plus, Settings } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Button, IconButton } from '../components/ui/Button';
-import { SearchField } from '../components/ui/Field';
+import { MonthPicker } from './MonthPicker';
+import { LedgerSearch } from './LedgerSearch';
 import { LogoMark } from '../components/ui/Logo';
 import { addMonths, formatMonthLabel, monthOf } from '../domain/dates';
 import { ui, useUI } from '../store/ui';
@@ -14,19 +15,24 @@ export function MonthSwitcher() {
   const month = useUI((s) => s.month);
   const today = useUI((s) => s.today);
   const current = monthOf(today);
+  const [picker, setPicker] = useState(false);
   return (
     <div className={styles.month} role="group" aria-label="選擇月份">
-      <IconButton label="上個月" size="sm" onClick={() => ui.setMonth(addMonths(month, -1))}>
+      <IconButton label="上個月" size="sm" onClick={() => ui.selectMonth(addMonths(month, -1))}>
         <ChevronLeft size={18} aria-hidden="true" />
       </IconButton>
-      <span className={styles.monthLabel} aria-live="polite" data-testid="current-month">
-        {formatMonthLabel(month)}
-      </span>
-      <IconButton label="下個月" size="sm" onClick={() => ui.setMonth(addMonths(month, 1))}>
+      <button type="button" className={styles.monthLabel} aria-haspopup="dialog" aria-expanded={picker} onClick={() => setPicker(true)}>
+        <span aria-live="polite" data-testid="current-month">
+          {formatMonthLabel(month)}
+        </span>
+        <ChevronDown size={13} aria-hidden />
+      </button>
+      <MonthPicker open={picker} onClose={() => setPicker(false)} />
+      <IconButton label="下個月" size="sm" onClick={() => ui.selectMonth(addMonths(month, 1))}>
         <ChevronRight size={18} aria-hidden="true" />
       </IconButton>
       {month !== current && (
-        <Button size="sm" variant="ghost" className={styles.thisMonth} onClick={() => ui.setMonth(current)}>
+        <Button size="sm" variant="ghost" className={styles.thisMonth} onClick={() => ui.selectMonth(current)}>
           回到本月
         </Button>
       )}
@@ -36,7 +42,6 @@ export function MonthSwitcher() {
 
 export function Header() {
   const route = useRoute();
-  const [query, setQuery] = useState('');
   const title = ROUTE_TITLES[route.name];
   return (
     <header className={styles.header}>
@@ -54,20 +59,7 @@ export function Header() {
         </div>
         {MONTH_SCOPED.includes(route.name) && <MonthSwitcher />}
         <div className={styles.actions}>
-          {route.name !== 'transactions' && (
-            <form
-              className={styles.search}
-              onSubmit={(e) => {
-                e.preventDefault();
-                const q = query.trim();
-                navigate('transactions', q ? { q } : undefined);
-                setQuery('');
-              }}
-            >
-              <SearchField value={query} onChange={setQuery} label="搜尋交易" placeholder="搜尋交易" id="global-search" />
-              <kbd aria-hidden="true">/</kbd>
-            </form>
-          )}
+          {route.name !== 'transactions' && <LedgerSearch key={route.name} />}
           <Button variant="primary" icon={<Plus size={18} aria-hidden="true" />} className={styles.desktopAdd} onClick={() => ui.openTransactionForm({ mode: 'create' })}>
             <span className={styles.addLabel}>新增交易</span>
           </Button>

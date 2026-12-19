@@ -68,3 +68,16 @@ node scripts/verify-pages.mjs https://namemena111027-ops.github.io/MARGIN/ test-
 | 實體手機、Safari、輸入法候選字操作、長時間低階裝置幀率 | 本輪使用自動化瀏覽器及觸控模擬 | NOT TESTED |
 | GitHub Pages 增量 | 部署完成後另核對入口及真實操作 | NOT TESTED |
 | 升級 | 從 cae9a2a 產生含 278 筆交易的本機測試帳本，切換到新版後逐欄比對 AppData 及總額 | PASS |
+
+## 2026-12-19 · HIG 本機發布候選
+入口 index-Cd_F-npm.js。範例、合成資料與獨立環境。正式網址另驗。
+
+| 類別 | 驗收方法 | 結果 |
+|---|---|---|
+| Build / Data | npm run check，TypeScript、ESLint、Vitest 160/160、Vite build | PASS |
+| 操作與動效 | npm run e2e，38/38，含新選月、搜尋、收支來源、手機與減少動態 | PASS |
+| A11y | 包含鍵盤、焦點、axe 自動斷言，手機選月僅檢查 serious/critical | PASS |
+| UI | capture-screenshots，六頁七尺寸 42 組，無整頁水平溢出、Console 錯誤與 HTTP 錯誤 | PASS |
+| 首次體驗 | verify-entry，Chromium 七種尺寸、WebKit 及 Firefox 各兩種 | PASS |
+| 升級 | f1dde85 建立 278 筆範例，新版開啟整份資料與總數相同，再新增 12 筆與切換 8 次主題 | PASS |
+| 真機 | iPhone、iPad、Safari、VoiceOver 及持續幀率 | NOT TESTED |

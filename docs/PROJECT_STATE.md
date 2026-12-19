@@ -41,3 +41,6 @@ flowchart TD
 以已部署 cae9a2a 為基準。移除 Onboarding 與 actions 中重複的帳戶、預算、首筆交易設定路徑，調整 OverviewPage 空狀態及 TransactionFormModal 欄位層級。新增一行支出解析、預覽、送出與回歸測試。沿用既有錄影量測，資料版本不變。
 
 已實作並完成本機驗收，詳見 TEST_PLAN 的快速記帳增量。既有帳本不需重設，可直接在總覽開啟快速記帳。沒有新增外部 API 或貨幣轉換。
+
+## 2026-12-19 · 接續 f1dde85
+完成 [介面決策](HIG.md) 的六頁導覽、首次體驗、總覽、交易篩選連動。保留直接記帳與範例資料入口，無須先建立帳戶。維持 v1 結構、原儲存鍵與來源。依賴路徑為 store → 月統計與比較 → 總覽和核對面板 → hash 交易篩選。新增 LedgerSearch、MonthPicker、MetricSheet 和 e2e/hig.spec.ts。沒有新增服務、銀行連線或追蹤。原生 Apple 材質、真機驗證與全套讀屏測試不在已驗證範圍。
