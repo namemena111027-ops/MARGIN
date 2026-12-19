@@ -105,13 +105,15 @@
 /* Donut */
 .donutLayout {
   display: grid;
-  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 1.15fr);
+  height: 100%;
+  gap: var(--space-3);
   align-items: center;
 }
 
 .donutBox {
   position: relative;
+  container-type: inline-size;
   aspect-ratio: 1;
   width: 100%;
   max-width: 220px;
@@ -135,7 +137,9 @@
 }
 
 .donutCenterValue {
-  font-size: 20px;
+  max-width: 62%;
+  font: 600 clamp(14px, 9.5cqi, 22px)/1.2 var(--font-figures);
+  overflow-wrap: anywhere;
   font-weight: var(--fw-semibold);
   letter-spacing: -0.01em;
 }
@@ -152,9 +156,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: 5px var(--space-2);
   width: 100%;
-  padding: 7px var(--space-2);
+  padding: 10px var(--space-1);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -182,14 +186,14 @@
 .rankShare {
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
-  min-width: 46px;
+  min-width: 34px;
   text-align: right;
   font-size: var(--fs-small);
 }
 
 .rankBar {
   grid-column: 2 / -1;
-  height: 4px;
+  height: 3px;
   border-radius: 2px;
   background: var(--surface-sunken);
   overflow: hidden;
@@ -208,17 +212,14 @@
   margin-top: var(--space-2);
 }
 
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .donutLayout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .donutLayout {
-    grid-template-columns: 1fr;
-  }
-  .donutBox {
-    max-width: 200px;
-  }
+.arc { transition: opacity var(--dur-fast) var(--ease-out); }
+.donutCenterLabel { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donutBox:has(.arc:hover) .arc:not(:hover) { opacity: .42; }
+.donutBox[data-hover=true] .donutCenterValue { color: var(--accent-text); }
+@media (max-width: 559px) {
+  .donutLayout {grid-template-columns: 1fr;}
+  .donutBox {max-width: 190px;}
+  .rankRow {padding: 9px 4px;}
+  .legend {gap: 12px;}
+  .dataTable :is(th,td) { white-space: nowrap; }
 }

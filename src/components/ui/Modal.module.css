@@ -17,6 +17,7 @@
 
 .dialog {
   position: relative;
+  corner-shape: superellipse(1.23);
   width: 100%;
   max-width: 480px;
   max-height: calc(100dvh - 48px);
@@ -24,11 +25,11 @@
   flex-direction: column;
   background: var(--surface-elevated);
   color: var(--text-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--dialog-corner);
   box-shadow: var(--shadow-3);
   border: 1px solid var(--border);
   animation: dialog-in var(--dur-medium) var(--ease-out);
-  transform-origin: 50% 40%;
+  transform-origin: center;
 }
 
 .closing .dialog {
@@ -83,7 +84,7 @@
   padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--border);
   background: var(--surface-2);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border-radius: 0 0 var(--dialog-corner) var(--dialog-corner);
   flex-wrap: wrap;
 }
 
@@ -94,7 +95,7 @@
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translate(var(--from-x, 0px), var(--from-y, 10px)) scale(.956);
   }
   to {
     opacity: 1;
@@ -105,7 +106,7 @@
 @keyframes dialog-out {
   to {
     opacity: 0;
-    transform: translateY(4px) scale(0.98);
+    transform: translate(var(--from-x, 0px), var(--from-y, 8px)) scale(.978);
   }
 }
 
@@ -141,9 +142,9 @@
   .xl {
     max-width: none;
     max-height: 92dvh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--dialog-corner) var(--dialog-corner) 0 0;
     border-bottom: 0;
-    animation: sheet-in var(--dur-slow) var(--ease-out);
+    animation: sheet-in var(--dur-slow) var(--ease-travel);
   }
   .closing .dialog {
     animation: sheet-out var(--dur-medium) var(--ease-in) forwards;

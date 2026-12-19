@@ -366,10 +366,6 @@ export function finishOnboarding(setup: OnboardingSetup): CommitResult {
   );
 }
 
-export function completeOnboarding(): CommitResult {
-  return commit((d) => ({ ...d, settings: { ...d.settings, onboarded: true } }));
-}
-
 /* ------------------------------ Data management ---------------------------- */
 
 export function hasDemoData(data: AppData): boolean {
@@ -381,14 +377,27 @@ export function loadDemoData(today: ISODate): CommitResult {
   const data = store.getData();
   const demo = generateDemoData(today, data.settings.currency);
   const usedAccountIds = new Set(data.transactions.flatMap((t) => [t.accountId, t.toAccountId ?? '']));
-  const defaults = new Set(defaultAccounts().map((a) => a.id));
+  const defaults = defaultAccounts();
+  const untouched = (a: Account) => !usedAccountIds.has(a.id) && !a.archived && a.openingBalance === 0 &&
+    defaults.some((b) => a.id === b.id && a.name === b.name && a.type === b.type);
   // Remove pristine default accounts (no transactions, default opening balance) to avoid two "現金" accounts.
-  const keptAccounts = data.accounts.filter((a) => !(defaults.has(a.id) && !usedAccountIds.has(a.id) && a.openingBalance === 0) && !a.isDemo);
+  const keptAccounts = data.accounts.filter((a) => !untouched(a) && !a.isDemo);
+  // Clearing a sample ledger can promote a used sample account to a
+  // personal one. Never reuse that id or overwrite its opening balance.
+  const ids = new Map(demo.accounts.map((a) => [a.id, keptAccounts.some((k) => k.id === a.id) ? newId('acc') : a.id]));
+  const accounts = demo.accounts.map((a) => ({
+    ...a, id: ids.get(a.id)!,
+    name: keptAccounts.some((k) => k.name === a.name) ? `${a.name}（範例）` : a.name,
+  }));
+  const sample = demo.transactions.map((t) => ({
+    ...t, accountId: ids.get(t.accountId)!, toAccountId: t.toAccountId ? ids.get(t.toAccountId)! : null,
+  }));
   return commit(
     (d) => ({
       ...d,
-      accounts: [...keptAccounts, ...demo.accounts],
-      transactions: [...d.transactions.filter((t) => !t.isDemo), ...demo.transactions],
+      settings: { ...d.settings, onboarded: true },
+      accounts: [...keptAccounts, ...accounts],
+      transactions: [...d.transactions.filter((t) => !t.isDemo), ...sample],
       budgets: [...d.budgets.filter((b) => !b.isDemo), ...demo.budgets.filter((b) => !d.budgets.some((x) => !x.isDemo && x.month === b.month && x.categoryId === b.categoryId))],
       goals: [...d.goals.filter((g) => !g.isDemo), ...demo.goals],
     }),
@@ -402,10 +411,14 @@ export function loadDemoData(today: ISODate): CommitResult {
  */
 export function clearDemoData(): CommitResult {
   const data = store.getData();
-  saveSnapshot(data, 'clear-demo');
+  if (store.getMode() === 'local' && !saveSnapshot(data, 'clear-demo')) {
+    return { ok: false, error: '無法保留復原快照，已取消操作。請先下載備份並釋出儲存空間。' };
+  }
   return commit(
     (d) => {
-      const transactions = d.transactions.filter((t) => !t.isDemo);
+      const removed = new Set(d.transactions.filter((t) => t.isDemo).map((t) => t.id));
+      const transactions = d.transactions.filter((t) => !t.isDemo)
+        .map((t) => t.refundOf && removed.has(t.refundOf) ? { ...t, refundOf: null } : t);
       const used = new Set(transactions.flatMap((t) => [t.accountId, t.toAccountId ?? '']));
       let accounts = d.accounts.filter((a) => !a.isDemo || used.has(a.id)).map((a) => (a.isDemo ? { ...a, isDemo: false } : a));
       if (accounts.length === 0) accounts = defaultAccounts();
@@ -426,7 +439,9 @@ export function clearDemoData(): CommitResult {
 }
 
 export function restoreFromBackup(next: AppData): CommitResult {
-  saveSnapshot(store.getData(), 'restore');
+  if (store.getMode() === 'local' && !saveSnapshot(store.getData(), 'restore')) {
+    return { ok: false, error: '無法保留復原快照，已取消操作。請先下載備份並釋出儲存空間。' };
+  }
   return commit(() => ({ ...next, settings: { ...next.settings, onboarded: true } }), {
     action: 'data.restore',
     summary: `從備份還原（${next.transactions.length} 筆交易）`,
@@ -434,7 +449,9 @@ export function restoreFromBackup(next: AppData): CommitResult {
 }
 
 export function resetApp(): CommitResult {
-  saveSnapshot(store.getData(), 'reset');
+  if (store.getMode() === 'local' && !saveSnapshot(store.getData(), 'reset')) {
+    return { ok: false, error: '無法保留復原快照，已取消操作。請先下載備份並釋出儲存空間。' };
+  }
   return commit(() => emptyAppData(), { action: 'data.reset', summary: '重設應用程式' });
 }
 

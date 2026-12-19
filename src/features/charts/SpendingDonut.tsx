@@ -80,31 +80,32 @@ export function SpendingDonut({
       slices.map((s) => ({
         ...s,
         fill: categoryColor(colors, s.colorSlot),
-        fillOpacity: hover && hover !== s.key ? 0.45 : 1,
+        className: styles.arc,
       })),
-    [slices, colors, hover],
+    [slices, colors],
   );
-  const max = slices.reduce((m, s) => Math.max(m, s.value), 0);
+  const focused = slices.find((s) => s.key === hover);
   const summary = `支出分類：${slices.map((s) => `${s.name} ${formatMoney(s.value, currency)}（${formatPercent(s.share)}）`).join('、')}。`;
 
   return (
     <div className={styles.donutLayout}>
-      <figure className={styles.donutBox} role="img" aria-label={summary} style={{ margin: 0 }}>
+      <figure className={styles.donutBox} data-hover={!!focused} role="img" aria-label={summary} style={{ margin: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={data}
               dataKey="value"
               nameKey="name"
-              innerRadius="64%"
+              innerRadius="70%"
               outerRadius="100%"
               startAngle={90}
               endAngle={-270}
               stroke={colors.surface}
-              strokeWidth={2}
+              strokeWidth={3}
               cornerRadius={3}
               isAnimationActive={!reduced}
-              animationDuration={480}
+              animationDuration={320}
+              animationBegin={0}
               onMouseEnter={(_: unknown, index: number) => setHover(slices[index]?.key ?? null)}
               onMouseLeave={() => setHover(null)}
               onClick={(_: unknown, index: number) => {
@@ -129,8 +130,8 @@ export function SpendingDonut({
           </PieChart>
         </ResponsiveContainer>
         <div className={styles.donutCenter} aria-hidden="true">
-          <span className={styles.donutCenterLabel}>{centerLabel}</span>
-          <span className={`${styles.donutCenterValue} tabular`}>{formatMoney(total, currency)}</span>
+          <span className={styles.donutCenterLabel}>{focused?.name ?? centerLabel}</span>
+          <span className={`${styles.donutCenterValue} tabular`}>{formatMoney(focused?.value ?? total, currency)}</span>
         </div>
       </figure>
 
@@ -139,7 +140,7 @@ export function SpendingDonut({
           const content = (
             <>
               <ColorDot colorSlot={s.colorSlot} />
-              <span className={styles.rankName}>{s.name}</span>
+              <span className={styles.rankName} title={s.name}>{s.key === '__rest__' ? '其他' : s.name}</span>
               <span className="sr-only">，</span>
               <span className={styles.rankAmount}>{formatMoney(s.value, currency)}</span>
               <span className="sr-only">，占 </span>
@@ -148,7 +149,7 @@ export function SpendingDonut({
               <span className={styles.rankBar} aria-hidden="true">
                 <span
                   className={styles.rankBarFill}
-                  style={{ display: 'block', background: categoryColor(colors, s.colorSlot), transform: `scaleX(${max > 0 ? s.value / max : 0})` }}
+                  style={{ display: 'block', background: categoryColor(colors, s.colorSlot), transform: `scaleX(${s.share})` }}
                 />
               </span>
             </>

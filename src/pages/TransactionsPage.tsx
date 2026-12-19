@@ -127,10 +127,10 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
 
   const panelFilterCount =
     filter.types.length + (filter.categoryIds.length ? 1 : 0) + (filter.accountIds.length ? 1 : 0) + (minAmount !== null || maxAmount !== null ? 1 : 0) + (tag ? 1 : 0);
-  const anyFilter = isFilterActive({ ...filter, start: null, end: null, minAmount, maxAmount }) || Boolean(tag);
+  const anyFilter = period === 'custom' || Boolean(minText || maxText) || isFilterActive({ ...filter, start: null, end: null, minAmount, maxAmount }) || Boolean(tag);
 
   const clearAll = () => {
-    setState((s) => ({ ...s, filter: { ...EMPTY_FILTER, start: s.filter.start, end: s.filter.end }, tag: '' }));
+    setState((s) => ({ ...s, period: s.period === 'custom' ? 'all' : s.period, filter: { ...EMPTY_FILTER }, tag: '' }));
     setMinText('');
     setMaxText('');
     setPage(0);

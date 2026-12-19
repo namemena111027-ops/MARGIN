@@ -121,10 +121,15 @@ table {
   color: var(--text-secondary);
 }
 
-/* Recharts: never show the default focus rectangle on the SVG surface. */
-.recharts-wrapper:focus,
-.recharts-surface:focus {
-  outline: none;
+/* Keep the keyboard indicator without a permanent mouse-focus ring. */
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em); }
+  :root { --control-h: 44px; --control-h-sm: 40px; }
 }
 
 @keyframes margin-fade-in {

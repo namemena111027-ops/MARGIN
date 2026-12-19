@@ -88,8 +88,7 @@
   row-gap: 2px;
   padding: var(--space-3) var(--space-4);
   background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--card-corner) - var(--space-2));
   min-width: 0;
 }
 
@@ -111,7 +110,7 @@
 
 .rankValue {
   font-weight: var(--fw-semibold);
-  font-size: var(--fs-h3);
+  font-size: var(--fs-h2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

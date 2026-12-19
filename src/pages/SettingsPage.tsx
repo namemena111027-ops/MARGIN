@@ -43,6 +43,18 @@ export default function SettingsPage() {
 
   return (
     <div className={styles.stack}>
+      <nav className={st.jump} aria-label="前往設定區段">
+        {([['general', '一般'], ['privacy', '隱私'], ['categories', '分類'], ['accounts', '帳戶'],
+          ['data', '資料與備份'], ['activity', '操作紀錄']] as const).map(([id, label]) => (
+          <button key={id} type="button" onClick={() => {
+            const section = document.getElementById(id);
+            if (!section) return;
+            section.tabIndex = -1;
+            section.focus({ preventScroll: true });
+            section.scrollIntoView({ block: 'start' });
+          }}>{label}</button>
+        ))}
+      </nav>
       <div className={styles.grid}>
         <Card className={styles.span6} title="一般" id="general">
           <div>

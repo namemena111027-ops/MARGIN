@@ -1,6 +1,6 @@
 # MARGIN 需求追蹤表
 
-最後更新：2026-12-14
+最後更新：2026-12-19
 
 ## 狀態定義
 
@@ -13,7 +13,7 @@
 | Verified | 已在**正式部署的網站**上實際操作確認 |
 | Blocked | 受外部條件阻擋，無法在此環境完成 |
 
-> 目前沒有任何項目是 Verified：網站尚未部署到 GitHub Pages（見 [PROJECT_STATE.md](PROJECT_STATE.md)）。Tested 不等於 Verified。
+> 此表記錄發布前驗收。正式站結果依相同提交的 Pages 發布與驗收附件判斷。
 
 測試代號：`U:` 單元測試檔、`C:` 元件測試檔、`E:` Playwright 測試（`e2e/` 中的測試名稱開頭）、`S:` 腳本（`scripts/`）。
 
@@ -95,5 +95,19 @@
 | PERF-01 | 大量交易 | P1 | 100／500／1,000／5,000 筆可正常操作 | 全部 | — | 無 Console 錯誤；操作時間無明顯隨筆數上升 | S: perf | Tested |
 | SEC-01 | 不可信匯入 | P0 | 匯入內容不執行 HTML／Script；檔案大小與副檔名檢查；備份結構驗證 | 交易、設定 | — | `<img onerror>` 只顯示為文字 | E: D3、E2；U: services.test | Tested |
 | SEC-02 | 無外部傳輸 | P0 | 無任何網路請求；CSP `connect-src 'none'`；不在 Console 輸出資料 | 全部 | — | 原始碼無 fetch／XHR／console | 程式碼搜尋；E2E 隱私（六頁＋新增＋匯出期間 0 個跨來源請求、0 則 Console 訊息；已用注入的外部 fetch／圖片確認此測試會失敗） | Tested |
-| DEP-01 | GitHub Pages 部署 | P0 | 透過 Actions 建置與部署 | — | — | 正式網址可開啟並完成核心流程 | 需正式網址 | Blocked |
+| DEP-01 | GitHub Pages 部署 | P0 | 透過 Actions 建置與部署 | — | — | 正式網址可開啟並完成核心流程 | 以 verify-pages 於子目錄演練，正式站另驗 | Tested |
 | EXT-01 | 銀行串接／雲端同步／加密 | — | 不在本版範圍 | — | — | — | — | Not Started（刻意不做） |
+
+## 0.2 追加驗收
+
+| ID | 名稱 | 優先 | 描述 | 頁面 | 資料 | 條件 | 驗證 | 狀態 |
+|---|---|---|---|---|---|---|---|---|
+| R2-01 | 預覽 | P1 | 載入前切換月份 | 引導 | demo | 不寫入且與載入後相符 | F | Tested |
+| R2-02 | 範例清除 | P0 | 移除後再載入 | 設定 | accounts | 原交易保留、ID 唯一 | G | Tested |
+| R2-03 | 帳本偏好 | P1 | 新增分類帳戶並指定日期格式 | 設定、交易 | settings | 重載仍可用 | H | Tested |
+| R2-04 | 退款抵減 | P0 | 環圖與金額調節 | 總覽 | transactions | 分項可核對 | I、B2 | Tested |
+| R2-05 | 動效 | P1 | 快速切換及減少動畫 | 共用 | motion | 可再次開啟並操作 | J | Tested |
+| R2-06 | 容量 | P0 | 寫入被拒 | 全部 | storage | 原資料仍可讀 | K | Tested |
+| R2-07 | 原始支出 | P0 | 改單與 JSON 退款限制 | 交易、設定 | refundOf | 禁止不一致 | validation、services | Tested |
+| R2-08 | 版面 | P1 | 分級文字、圓角與層次 | 六頁 | 主題 | 7 種尺寸沒有整頁溢出 | 截圖與腳本 | Tested |
+| R2-09 | 自訂版面 | P2 | 卡片排序、起始日、數字格式偏好 | 設定 | settings | 重載單獨保留 | 待設計 | Not Started |

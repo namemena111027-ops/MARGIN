@@ -18,28 +18,29 @@ import { InsightDetailModal } from '../features/insights/InsightDetailModal';
 import { InsightList } from '../features/insights/InsightList';
 import { useLookups, useMonthAnalytics, useSettings } from '../features/shared/hooks';
 import { TransactionList } from '../features/transactions/TransactionList';
-import { loadDemoData, completeOnboarding } from '../store/actions';
+import { loadDemoData } from '../store/actions';
 import { useAppData } from '../store/store';
 import { toast, ui } from '../store/ui';
 import { sortTransactions } from '../domain/query';
 import styles from './pages.module.css';
+import home from './Overview.module.css';
 
 type Polarity = 'up-good' | 'down-good' | 'neutral';
 
 function Delta({ change, polarity, label, format }: { change: Change | null; polarity: Polarity; label: string; format: (v: number) => string }) {
-  if (!change) return <span className={styles.kpiDelta}>{label}</span>;
+  if (!change) return <span className={styles.kpiDelta}>上期資料不足</span>;
   const { diff, pct } = change;
   const Icon = diff > 0 ? ArrowUpRight : diff < 0 ? ArrowDownRight : Minus;
   const good = polarity === 'neutral' || diff === 0 ? null : (diff > 0) === (polarity === 'up-good');
   const toneClass = good === null ? '' : good ? styles.deltaGood : styles.deltaBad;
-  const pctText = pct === null ? '' : `（${diff > 0 ? '+' : diff < 0 ? '−' : ''}${formatPercent(Math.abs(pct))}）`;
+  const pctText = pct === null ? '' : ` · ${formatPercent(Math.abs(pct))}`;
   return (
-    <span className={styles.kpiDelta}>
-      <span className={`${styles.deltaUp} ${toneClass}`}>
+    <span className={styles.kpiDelta} title={`較${label}`}>
+      <span data-decline={good === false} className={`${styles.deltaUp} ${toneClass}`}>
         <Icon size={14} aria-hidden="true" />
-        {diff === 0 ? '持平' : `${diff > 0 ? '增加' : '減少'} ${format(Math.abs(diff))}${pctText}`}
+        {diff === 0 ? '持平' : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}${pctText}`}
       </span>
-      <span>較{label}</span>
+      <span className="sr-only">較{label}</span>
     </span>
   );
 }
@@ -62,14 +63,14 @@ function Kpi({
   testId: string;
 }) {
   return (
-    <div className={`${styles.kpi} ${styles.span3}`} data-testid={testId}>
+    <div className={home.stat} data-testid={testId}>
       <span className={styles.kpiLabel}>
         <span className={styles.kpiIcon} style={{ background: `color-mix(in srgb, ${iconTone} 14%, transparent)`, color: iconTone }} aria-hidden="true">
           {icon}
         </span>
         {label}
       </span>
-      <span className={styles.kpiValue}>{value === null ? '—' : <AnimatedNumber value={value} format={format} />}</span>
+      <span className={home.number} data-long={value !== null && format(value).length > 10}>{value === null ? '—' : <AnimatedNumber value={value} format={format} />}</span>
       {children}
     </div>
   );
@@ -105,35 +106,30 @@ export default function OverviewPage() {
       ? { ...compareValues(Math.round(a.current.savingsRate * 1000), Math.round(prev.savingsRate * 1000)), pct: null }
       : null;
   const monthLabel = formatMonthLabel(a.month);
+  const limit = effectiveOverall(a.monthBudgets);
+  const budget = limit && budgetStatus(limit.amount, a.totals.expense);
+  const credits = a.categories.filter((c) => c.net < 0);
   const isFuture = a.month > monthOf(a.today);
 
   return (
     <div className={styles.stack}>
-      <div className={styles.pageIntro}>
-        <p className={styles.pageIntroText}>
-          {monthLabel}
-          {a.comparison.partial ? `・計至 ${formatDate(a.today, dateFormat)}` : ''}・比較基準：{label}
-          {a.futureCount > 0 && `・含 ${a.futureCount} 筆未來日期交易`}
-        </p>
-      </div>
-
-      <div className={styles.grid} role="group" aria-label="本月關鍵數字">
-        <Kpi label="本月收入" icon={<ArrowDownRight size={14} />} iconTone="var(--income)" value={a.totals.income} format={money} testId="kpi-income">
+      <section className={home.summary} aria-label="本月關鍵數字">
+        <Kpi label="本月淨結餘" icon={<Wallet size={16} />} iconTone="var(--accent)" value={a.totals.net} format={signed} testId="kpi-net">
+          <span className={styles.kpiDelta}>收入 − 支出，不含轉帳</span>
+        </Kpi>
+        <Kpi label="本月收入" icon={<ArrowDownRight size={16} />} iconTone="var(--income)" value={a.totals.income} format={money} testId="kpi-income">
           <Delta change={prev ? compareValues(a.current.income, prev.income) : null} polarity="up-good" label={label} format={money} />
         </Kpi>
-        <Kpi label="本月支出" icon={<ArrowUpRight size={14} />} iconTone="var(--expense)" value={a.totals.expense} format={money} testId="kpi-expense">
+        <Kpi label="本月支出" icon={<ArrowUpRight size={16} />} iconTone="var(--expense)" value={a.totals.expense} format={money} testId="kpi-expense">
           {prev ? (
             <Delta change={compareValues(a.current.expense, prev.expense)} polarity="down-good" label={label} format={money} />
           ) : (
             <span className={styles.kpiDelta}>{a.totals.refunds > 0 ? `已扣除退款 ${money(a.totals.refunds)}` : '上月無資料可比較'}</span>
           )}
         </Kpi>
-        <Kpi label="淨現金流" icon={<Wallet size={14} />} iconTone="var(--accent)" value={a.totals.net} format={signed} testId="kpi-net">
-          <span className={styles.kpiDelta}>收入 − 支出（不含轉帳）</span>
-        </Kpi>
         <Kpi
           label="儲蓄率"
-          icon={<PiggyBank size={14} />}
+          icon={<PiggyBank size={16} />}
           iconTone="var(--info)"
           value={a.totals.savingsRate === null ? null : Math.round(a.totals.savingsRate * 1000)}
           format={(v) => formatPercent(v / 1000, 1)}
@@ -142,27 +138,29 @@ export default function OverviewPage() {
           {a.totals.savingsRate === null ? (
             <span className={styles.kpiDelta}>本月尚無收入，無法計算</span>
           ) : savingsChange ? (
-            <Delta change={savingsChange} polarity="up-good" label={label} format={(v) => `${(v / 10).toFixed(1)} 個百分點`} />
+            <Delta change={savingsChange} polarity="up-good" label={label} format={(v) => `${(v / 10).toFixed(1)} 百分點`} />
           ) : (
             <span className={styles.kpiDelta}>淨現金流 ÷ 收入</span>
           )}
         </Kpi>
-      </div>
+        <p className={home.period}>
+          <button className={home.balance} data-over={!!budget?.over} type="button" onClick={() => navigate('budgets')}>
+            {budget ? `${budget.over ? '已超支' : '預算剩餘'} ${money(Math.abs(budget.remaining))}` : '設定本月預算'}
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
+          <span>{a.comparison.partial ? `截至 ${formatDate(a.today, dateFormat)}` : monthLabel} · {prev ? `相較${label}` : '上期資料不足'}
+          {a.futureCount > 0 && ` · 總額含 ${a.futureCount} 筆未來交易，比較僅計至區間末日`}
+          </span>
+        </p>
+      </section>
 
-      <div className={styles.grid}>
-        <Card className={styles.span8} title="現金流" subtitle="收入、支出與淨現金流" id="cashflow">
-          <CashFlowChart transactions={transactions} month={a.month} today={a.today} currency={currency} />
+      <div className={home.charts}>
+        <Card title="收支趨勢" id="cashflow">
+          <CashFlowChart transactions={transactions} month={a.month} today={a.today} currency={currency} height={216}
+            defaultRange={a.current.count > 0 && !isFuture ? 'month' : '3'} />
         </Card>
-        <div className={`${styles.span4} ${styles.column}`}>
-          <MarginCard a={a} currency={currency} isFuture={isFuture} />
-        </div>
-      </div>
-
-      <div className={styles.grid}>
         <Card
-          className={styles.span7}
           title="支出分類"
-          subtitle={slices.length > 0 ? '點擊分類查看交易明細' : undefined}
           id="breakdown"
           actions={
             <button type="button" className={styles.linkButton} onClick={() => navigate('insights')}>
@@ -170,21 +168,36 @@ export default function OverviewPage() {
             </button>
           }
         >
-          {slices.length === 0 ? (
+          {credits.length > 0 && (
+            <div className={home.credits}>
+              圓環只計正淨支出。下列分類淨退款已從總支出扣除
+              {credits.map((row) => (
+                <button key={row.categoryId} className={styles.linkButton}
+                  onClick={() => navigate('transactions', { month: a.month, category: row.categoryId, type: 'expense,refund' })}>
+                  {categoryById.get(row.categoryId)?.name ?? '其他'} {money(row.net)}
+                </button>
+              ))}
+            </div>
+          )}
+          {slices.length === 0 && credits.length === 0 ? (
             <EmptyState compact icon={<Receipt size={20} />} title="本月尚無支出">
               新增支出後，這裡會顯示各分類的金額與占比。
             </EmptyState>
           ) : (
-            <SpendingDonut
+            slices.length > 0 && <SpendingDonut
               slices={slices}
-              total={a.totals.expense}
+              total={slices.reduce((sum, slice) => sum + slice.value, 0)}
+              centerLabel={credits.length ? '正淨支出' : '本月支出'}
               currency={currency}
               onSelect={(s) => navigate('transactions', { month: a.month, category: s.categoryIds.join(','), type: 'expense,refund' })}
             />
           )}
         </Card>
+      </div>
+
+      <div className={home.lower}>
+        <MarginCard a={a} currency={currency} isFuture={isFuture} />
         <Card
-          className={styles.span5}
           title="預算進度"
           id="budget-progress"
           actions={
@@ -300,8 +313,8 @@ function MarginCard({ a, currency, isFuture }: { a: ReturnType<typeof useMonthAn
 
   return (
     <Card
-      title="本月餘裕"
-      subtitle={overall ? (overall.implied ? '總預算＝各分類預算加總' : '依本月總預算計算') : undefined}
+      title="本月預算與預估"
+      subtitle={overall?.implied ? '總預算為各分類預算加總' : undefined}
       id="margin"
       actions={status ? <BudgetLevelBadge level={status.level} /> : undefined}
     >
@@ -339,8 +352,16 @@ function MarginCard({ a, currency, isFuture }: { a: ReturnType<typeof useMonthAn
       <hr className={styles.divider} />
 
       <div className={styles.statRows}>
-        {projection.status === 'estimate' ? (
+        {projection.status === 'estimate' && !a.current.income && !a.current.expense ? (
+          <p className={styles.caption}>尚無可估算的收支，記錄交易後再查看月底預估。</p>
+        ) : projection.status === 'estimate' ? (
           <>
+            <div className={styles.statRow}>
+              <span>預估月底淨結餘</span>
+              <strong className={styles.statValue} data-testid="projection-net">
+                <AnimatedNumber value={projection.projectedNet} format={money} />
+              </strong>
+            </div>
             <div className={styles.statRow}>
               <span>月底支出預估</span>
               <span className={styles.statValue} data-testid="projection">
@@ -357,7 +378,7 @@ function MarginCard({ a, currency, isFuture }: { a: ReturnType<typeof useMonthAn
                 </span>
               </div>
             )}
-            <p className={styles.caption}>簡易線性估算，僅供參考，不代表實際結果。</p>
+            <p className={styles.caption}>簡單趨勢估計，假設本月不再有新收入。</p>
           </>
         ) : (
           <p className={styles.caption}>
@@ -377,6 +398,7 @@ function MarginCard({ a, currency, isFuture }: { a: ReturnType<typeof useMonthAn
       {explain && (
         <div className={styles.explain} id="margin-explain">
           <ul>
+            <li>預估月底淨結餘 = 截至今天的收入 − 預估月底支出。</li>
             <li>預算剩餘 = 總預算 − 本月支出（支出已扣除退款，不含轉帳）。</li>
             <li>每日可用 = 預算剩餘 ÷ 本月剩餘天數（含今天）。</li>
             <li>
@@ -459,7 +481,6 @@ function WelcomeEmpty({ today }: { today: string }) {
               onClick={() => {
                 setLoading(true);
                 const r = loadDemoData(today);
-                completeOnboarding();
                 setLoading(false);
                 if (r.ok) toast.success('已載入範例資料，可隨時在設定中清除。');
                 else toast.error(r.error);

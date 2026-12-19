@@ -10,6 +10,8 @@ MARGIN 是一個純前端的個人支出分析網頁應用程式：記錄收入�
 
 > 此版本使用本機儲存，資料不會自動同步至其他裝置。清除瀏覽器資料會一併刪除 MARGIN 的資料，請定期從「設定 → 下載備份」匯出備份。
 
+[開啟 MARGIN](https://namemena111027-ops.github.io/MARGIN/) · [錄影與幾何研究](docs/REFERENCE_STUDY.md) · [驗收方法](docs/TEST_PLAN.md)
+
 ## 功能
 
 | 頁面 | 內容 |
@@ -36,7 +38,7 @@ MARGIN 是一個純前端的個人支出分析網頁應用程式：記錄收入�
 
 ## 開發
 
-需求：Node.js 22（開發時使用 v22.23.5）。
+需求：Node.js 22（Actions）或 24（本機驗收）。
 
 ```bash
 npm ci
@@ -64,23 +66,25 @@ node scripts/perf.mjs                  # 100 / 500 / 1,000 / 5,000 筆交易效�
 
 專案已附 `.github/workflows/deploy-pages.yml`（推送到 `main` 或手動執行時建置並部署 `dist/`）。建置使用相對路徑（`base: './'`）與 hash 路由，因此可放在 `https://<帳號>.github.io/<repo>/` 之類的子路徑下。
 
-要讓它實際上線，需要 repo 擁有者在 GitHub 上完成：
+[正式網站](https://namemena111027-ops.github.io/MARGIN/) · [程式碼](https://github.com/namemena111027-ops/MARGIN) · [發布記錄](https://github.com/namemena111027-ops/MARGIN/actions)
 
-1. **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。
-2. 將程式碼合併到 `main`（workflow 檔案進入預設分支後，也可在 Actions 分頁手動執行「Deploy to GitHub Pages」）。
-3. 私人 repo 使用 GitHub Pages 需要付費方案（GitHub Pro / Team / Enterprise）；免費方案需將 repo 改為公開。詳見 GitHub 官方文件〈About GitHub Pages〉。
+本機執行 `npm run check` 後，可用 `npx playwright install chromium firefox webkit` 安裝三個引擎。Pages 發布完成後以同一版原始碼執行下列命令。測試只在獨立瀏覽器環境內寫入範例，檢查入口檔、交易連動、重新整理與主題，輸出畫面與 verify.json。
 
-目前狀態：**尚未部署**，見 [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md)。
+```bash
+node scripts/verify-pages.mjs https://namemena111027-ops.github.io/MARGIN/ test-results/pages
+```
 
 ## 備份與還原
 
-- **備份**：設定 → 資料管理 → 下載備份，得到 `margin-backup-YYYYMMDD.json`（含版本資訊的完整資料）。
-- **還原**：設定 → 資料管理 → 選擇備份檔 → 檢查摘要 → 確認還原。還原前會自動保留目前資料的快照，還原後可復原一次。
+- **備份**：設定 → 資料與備份 → 下載備份，得到 `margin-backup-YYYYMMDD.json`（含版本資訊的完整資料）。
+- **還原**：設定 → 資料與備份 → 選擇備份檔 → 檢查摘要 → 確認還原。還原前會自動保留目前資料的快照，還原後可復原一次。
 - 匯入的備份會驗證格式與結構，格式錯誤或損壞的檔案會被拒絕，不會改動現有資料。
+
+重設會留下復原快照。更換裝置前請先匯出完整 JSON，在新裝置經設定頁還原。若要清掉所有本機副本，請先保管好備份，再清除瀏覽器中此來源的網站資料。此操作可能同時影響同網域的其他網站。
 
 ## 安全與隱私
 
-- 沒有任何網路請求；正式建置加入 Content-Security-Policy（`connect-src 'none'`）。
+- 載入同站靜態資源，沒有交易上傳或分析追蹤；正式建置加入 Content-Security-Policy（`connect-src 'none'`）。
 - 不在 Console 輸出資料；匯入內容一律當純文字顯示，不執行其中的 HTML 或 Script。
 - CSV 匯出會防止試算表公式注入（以 `=`、`+`、`-`、`@`、Tab、CR 開頭的文字前加上 `'`）。
 - **本版本沒有加密、沒有雲端備份**。任何能使用這個瀏覽器設定檔的人都能看到資料。

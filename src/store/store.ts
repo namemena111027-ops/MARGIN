@@ -38,7 +38,7 @@ function boot(): Internal {
     case 'empty':
       return { data: emptyAppData(), mode: 'local', boot: { kind: 'new' }, lastSaveError: null };
     case 'corrupt':
-      return { data: emptyAppData(), mode: 'local', boot: { kind: 'corrupt', error: r.error, preservedKey: r.preservedKey }, lastSaveError: null };
+      return { data: emptyAppData(), mode: r.preservedKey ? 'local' : 'memory', boot: { kind: 'corrupt', error: r.error, preservedKey: r.preservedKey }, lastSaveError: null };
     case 'unavailable':
       return { data: emptyAppData(), mode: 'memory', boot: { kind: 'unavailable' }, lastSaveError: null };
   }

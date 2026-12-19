@@ -1,4 +1,6 @@
 import { Suspense, useEffect } from 'react';
+import { Toaster } from './components/ui/Toaster';
+import { Banners } from './app/Banners';
 import { AppShell } from './app/AppShell';
 import { Onboarding } from './features/onboarding/Onboarding';
 import { startCrossTabSync, store, useAppData } from './store/store';
@@ -43,7 +45,13 @@ export function App() {
     };
   }, []);
 
-  if (!onboarded) return <Onboarding />;
+  if (!onboarded) return (
+    <>
+      <Banners />
+      <Onboarding />
+      <Toaster />
+    </>
+  );
   return (
     <Suspense fallback={null}>
       <AppShell />

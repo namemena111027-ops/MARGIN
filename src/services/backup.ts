@@ -60,6 +60,17 @@ export function parseBackup(text: string): ParseBackupResult {
   if (!m.ok) return { ok: false, error: m.error };
   const v = validateAppData(m.doc);
   if (!v.ok) return { ok: false, error: `備份內容有誤：${v.errors.slice(0, 5).join('；')}` };
+  const purchases = new Map(v.data.transactions.filter((t) => t.type === 'expense').map((t) => [t.id, t]));
+  const refunded = new Map<string, number>();
+  for (const t of v.data.transactions) {
+    if (!t.refundOf) continue;
+    const source = purchases.get(t.refundOf);
+    const amount = (refunded.get(t.refundOf) ?? 0) + t.amount;
+    if (!source || t.categoryId !== source.categoryId || t.date < source.date || amount > source.amount) {
+      return { ok: false, error: '退款關聯有誤，請檢查原始消費日期、分類與累計退款金額。現有帳本未變更。' };
+    }
+    refunded.set(t.refundOf, amount);
+  }
   const dates = v.data.transactions.map((t) => t.date).sort();
   return {
     ok: true,

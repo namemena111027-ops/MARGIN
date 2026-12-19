@@ -47,7 +47,7 @@ export function Header() {
           </a>
           <h1 className={styles.title}>
             {title.zh}
-            <span className={styles.titleEn} aria-hidden="true">
+            <span className={styles.titleEn} lang="en" aria-hidden="true">
               {title.en}
             </span>
           </h1>
@@ -64,7 +64,8 @@ export function Header() {
                 setQuery('');
               }}
             >
-              <SearchField value={query} onChange={setQuery} label="搜尋交易" placeholder="搜尋交易…" size_="sm" id="global-search" />
+              <SearchField value={query} onChange={setQuery} label="搜尋交易" placeholder="搜尋交易" id="global-search" />
+              <kbd aria-hidden="true">/</kbd>
             </form>
           )}
           <Button variant="primary" icon={<Plus size={18} aria-hidden="true" />} className={styles.desktopAdd} onClick={() => ui.openTransactionForm({ mode: 'create' })}>

@@ -6,7 +6,7 @@ import { clearDemoData, hasDemoData } from '../store/actions';
 import { store, usePersistence, useAppData } from '../store/store';
 import { toast } from '../store/ui';
 import { downloadText } from '../utils/download';
-import { listPreservedCorruptData, removeKey } from '../services/storage';
+import { listPreservedCorruptData } from '../services/storage';
 import styles from './Banners.module.css';
 
 export function Banners() {
@@ -38,7 +38,7 @@ export function Banners() {
         <div className={[styles.banner, styles.error].join(' ')} role="alert">
           <CircleAlert size={18} aria-hidden="true" />
           <p className={styles.text}>
-            <strong>無法讀取先前儲存的資料</strong>（{boot.error}）。原始資料已另外保留，未被刪除；目前顯示的是空白資料。
+            <strong>無法讀取先前儲存的資料</strong>（{boot.error}）。{boot.preservedKey ? '已另存原始資料，可先下載備查。' : '無法建立副本，已停止寫入以保留原始資料。'}
           </p>
           <div className={styles.actions}>
             {boot.preservedKey && (
@@ -47,6 +47,7 @@ export function Banners() {
                 onClick={() => {
                   const item = listPreservedCorruptData().find((x) => x.key === boot.preservedKey);
                   if (item) downloadText(item.raw, `margin-unreadable-data-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+                  else toast.error('找不到保留的原始資料，請確認本機儲存狀態。');
                 }}
               >
                 下載原始資料
@@ -56,7 +57,6 @@ export function Banners() {
               size="sm"
               variant="ghost"
               onClick={() => {
-                if (boot.preservedKey) removeKey(boot.preservedKey);
                 setCorruptDismissed(true);
               }}
             >
@@ -69,10 +69,10 @@ export function Banners() {
         <div className={[styles.banner, styles.demo].join(' ')} data-testid="demo-banner">
           <FlaskConical size={18} aria-hidden="true" />
           <p className={styles.text}>
-            <strong>目前顯示 Demo Data（虛構的範例資料）</strong>，不是你的真實財務紀錄。你可以直接操作，或清除後開始記錄自己的資料。
+            <strong>範例資料 · Demo Data</strong><span> · 目前包含虛構紀錄，清除範例會保留你新增的資料。</span>
           </p>
           <div className={styles.actions}>
-            <Button size="sm" variant="secondary" onClick={() => setConfirmClear(true)}>
+            <Button size="sm" variant="ghost" onClick={() => setConfirmClear(true)}>
               清除範例資料
             </Button>
           </div>

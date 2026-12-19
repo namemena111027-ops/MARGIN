@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 560" fill="none">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#eea360"/><stop offset="1" stop-color="#ffd8a3"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#93bbaa"/><stop offset="1" stop-color="#e5f1e9"/>
+    </linearGradient>
+    <linearGradient id="valley" x2=".18" y2=".96">
+      <stop stop-color="#508e80"/><stop offset="1" stop-color="#c3dccc"/>
+    </linearGradient>
+    <linearGradient id="lake" x2=".8" y2=".5">
+      <stop stop-color="#f2f2d8"/><stop offset="1" stop-color="#98c9b4"/>
+    </linearGradient>
+    <pattern id="lines" width="4" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M1 0v6" stroke="#153e38" stroke-width=".9" opacity=".24"/>
+    </pattern>
+    <pattern id="wake" width="110" height="17" patternUnits="userSpaceOnUse">
+      <path d="M2 2h19m7 0h45m-62 7h30m18 0h50m-74 6h14m36-9h16" stroke="#f9ffe7" stroke-width="1.3" opacity=".6"/>
+    </pattern>
+    <path id="fir" d="M0 0l-3-2 1-17-16 4 7-7-16 3 9-5-13 1 13-11-7 1 11-10-9 2 12-12-5 1 11-16-3 2 8-29 5 23 6 9-4-1 10 14-5-1 10 13-11-5 15 14-9-2 12 11-11-3 12 9-17-3 7 6-17-5 1 19Z"/>
+    <g id="grove">
+      <use xlink:href="#fir" transform="translate(0 0) scale(.54 .93)"/>
+      <use xlink:href="#fir" transform="translate(18 -4) scale(.38 .62)"/>
+      <use xlink:href="#fir" transform="translate(31 1) scale(.3 .73)"/>
+      <use xlink:href="#fir" transform="translate(48 -3) scale(.6 1.15)"/>
+      <use xlink:href="#fir" transform="translate(66 2) scale(.33 .62)"/>
+      <use xlink:href="#fir" transform="translate(78 5) scale(.5 .87)"/>
+    </g>
+    <pattern id="forest" width="64" height="85" patternUnits="userSpaceOnUse">
+      <use xlink:href="#grove" fill="#326f62" transform="translate(6 85) scale(.7)"/>
+    </pattern>
+    <path id="ridge" d="M960 128l-47 33-12-2-38 29-21 4-66 42-39 9-48 30-22 3-99 49-36 9-58 21-42 25-89 18H960Z"/>
+    <path id="hill" d="M0 351c91-42 145-72 209-51 57 18 96 32 131 41 53 14 84 49 172 67l-512 8Z"/>
+    <path id="shore" d="M960 328c-112-19-155 42-234 54-93 15-92 49-198 70l-35 8 467 17Z"/>
+    <path id="bird" d="M0 0q10-3 17 4Q20-4 34-7Q21-1 18 9Q9 1 0 0" fill="#2e574a"/>
+  </defs>
+  <circle cx="641" cy="193" r="93" fill="url(#sun)"/>
+  <path d="M484 212h230m-116 15h182m-212 6h87m51-42h86M242 201h97m-137 7h83" stroke="#fbfae7" stroke-width="2.4" opacity=".68"/>
+  <path d="M0 277l56-15 26-1 46-31 21 7 54-16 24 3 15 8 59 15 45-7 44-18 9-11 14 1 40-29 16 4 17-6 54 35 23 3 20 22 50 20 16 16 55-24 72 8 71-58 113-27v220H0Z" fill="url(#mist)"/>
+  <path d="M0 257l85-28 11 5 64-12 21 10 33 2 26 14 20-5 46 21 28 7 47 22 20-3 17 9 29-13 45 5 36-15 19 5 57 38 83 28 273 13v67H0Z" fill="#a5c9b9"/>
+  <use xlink:href="#ridge" fill="url(#valley)"/><use xlink:href="#ridge" fill="url(#lines)"/>
+  <path d="M960 242l-66 26-78 18-54 22-17-2-72 27-25 3-45 20-95 17-37 19H960Z" fill="#5e9985"/>
+  <path d="M0 309q106-89 231 4c96-9 116 9 178 35 48 20 94 17 169 41H0" fill="#76aa93"/>
+  <path d="M0 378h960v182H0Z" fill="url(#lake)"/>
+  <path d="M0 378h960v182H0Z" fill="url(#wake)"/>
+  <path d="M960 290q-120 9-189 52c-58 36-161 40-211 57l400 6Z" fill="#457e70"/>
+  <use xlink:href="#hill" fill="#418775"/><use xlink:href="#hill" fill="url(#lines)"/>
+  <path d="M0 298q73 28 118 48c93 9 160 33 228 65l86 13H0" fill="#2d6f60"/>
+  <use xlink:href="#shore" fill="#2b6a59"/><use xlink:href="#shore" fill="url(#lines)"/>
+  <g fill="#2b6a59">
+    <use xlink:href="#grove" transform="translate(721 390) scale(.4 .31)"/>
+    <use xlink:href="#grove" transform="translate(820 355) scale(.64 .56)"/>
+    <use xlink:href="#grove" transform="translate(878 342) scale(.98 .84)"/>
+  </g>
+  <g fill="#184f45">
+    <path d="M0 386l83-8 88 42 99 12 80 15 62 31 59 12 36 31 77 19 57 20H0Z"/>
+    <use xlink:href="#grove" transform="translate(2 404) scale(1.35 1.48)"/>
+    <use xlink:href="#grove" transform="translate(118 435) scale(1.49 .97)"/>
+    <use xlink:href="#grove" transform="translate(244 451) scale(1.2 .65)"/>
+    <use xlink:href="#grove" transform="translate(347 478) scale(.67 .55)"/>
+    <path d="M960 358l-72 26-124 64-64 28-88 39-106 45h454Z"/>
+    <use xlink:href="#grove" transform="translate(655 508) scale(.91 .77)"/>
+    <use xlink:href="#grove" transform="translate(738 478) scale(.96 1)"/>
+    <use xlink:href="#grove" transform="translate(816 434) scale(1.82 1.51)"/>
+  </g>
+  <path d="M0 409q100-2 258 73l43 5 89 44 92 29H0M960 405l-70 17-54 45-115 39-93 54h332Z" fill="#0e3b36"/>
+  <g fill="#0e3b36">
+    <use xlink:href="#grove" transform="translate(56 531) scale(1.86 1.68)"/>
+    <use xlink:href="#grove" transform="translate(213 543) scale(1.31 1.08)"/>
+    <use xlink:href="#grove" transform="translate(831 490) scale(1.91 1.36)"/>
+  </g>
+  <use xlink:href="#bird" transform="translate(473 105) rotate(13) scale(.89)"/>
+  <use xlink:href="#bird" transform="translate(510 122) scale(.62)"/>
+  <use xlink:href="#bird" transform="translate(426 133) rotate(-8) scale(.57)"/>
+</svg>

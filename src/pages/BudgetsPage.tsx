@@ -38,6 +38,7 @@ export default function BudgetsPage() {
     .filter((c) => c.kind === 'expense' && !a.monthBudgets.byCategory.has(c.id))
     .map((c) => ({ category: c, spent: a.categories.find((s) => s.categoryId === c.id)?.net ?? 0 }))
     .sort((x, y) => y.spent - x.spent);
+  const attention = rows.filter((row) => row.status.level !== 'normal');
   const overBudgetSum = rows.reduce((s, r) => s + r.status.amount, 0);
 
   const doCopy = (overwrite: boolean) => {
@@ -74,7 +75,7 @@ export default function BudgetsPage() {
 
       <div className={styles.grid}>
         <Card
-          className={styles.span5}
+          className={`${styles.span5} ${b.hero}`}
           title="每月總預算"
           subtitle={overall?.implied ? '尚未設定總預算，以分類預算加總計算' : undefined}
           id="overall-budget"
@@ -109,12 +110,21 @@ export default function BudgetsPage() {
             </div>
           ) : (
             <EmptyState compact icon={<Target size={20} />} title="尚未設定總預算">
-              總預算用來追蹤整個月的支出上限，也會用於總覽的「本月餘裕」。
+              總預算用來追蹤整個月的支出上限，也會用於總覽的預算餘額。
             </EmptyState>
           )}
         </Card>
 
-        <Card className={styles.span7} title="預算狀態說明" id="budget-legend">
+        <Card className={styles.span7} title="分類用量" id="budget-legend">
+          {rows.length > 0 && <>
+            <p className={b.distribution}>
+              {rows.map((row) => (
+                <span key={row.budgetId} data-level={row.status.level}
+                  title={`${row.category.name} · ${row.status.percent ?? 0}%`} />
+              ))}
+            </p>
+            <p className={b.statusText}>{attention.length ? `${attention.length} / ${rows.length} 個分類已用到 ${BUDGET_THRESHOLDS.caution}% 以上` : '各分類使用率都在 70% 以下'}</p>
+          </>}
           <ul className={b.legend}>
             {(
               [
@@ -134,7 +144,7 @@ export default function BudgetsPage() {
           </ul>
           <p className={styles.notice} style={{ marginTop: 12 }}>
             <Info size={16} aria-hidden="true" style={{ flex: 'none', marginTop: 2 }} />
-            使用率 = 本月分類淨支出（支出 − 退款）÷ 預算。狀態以文字與圖示標示，不只依靠顏色。
+            每格代表一個分類，依使用率排序。淨支出扣除退款後除以預算，最低顯示 0%。
           </p>
         </Card>
       </div>

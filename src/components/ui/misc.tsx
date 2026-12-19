@@ -1,5 +1,5 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CircleAlert, CircleCheck, Info, Shapes, TriangleAlert, Undo2, type LucideIcon } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { BUDGET_LEVEL_LABEL, type BudgetLevel } from '../../domain/budget';
 import { formatMoney } from '../../domain/money';
 import type { CurrencyCode, TransactionType } from '../../domain/types';
@@ -159,8 +159,26 @@ export function Segmented<T extends string>({
   label: string;
   size?: 'sm';
 }) {
+  const track = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = track.current;
+    const active = node?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!node || !active) return;
+    const place = () => {
+      const left = active.offsetLeft;
+      const width = active.offsetWidth;
+      node.style.setProperty('--selection-x', `${left}px`);
+      node.style.setProperty('--selection-size', `${width}px`);
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(place);
+    observer.observe(node);
+    observer.observe(active);
+    return () => observer.disconnect();
+  }, [value]);
   return (
-    <div className={styles.segmented} role="radiogroup" aria-label={label} data-size={size}>
+    <div ref={track} className={styles.segmented} role="radiogroup" aria-label={label} data-size={size}>
       {options.map((o) => (
         <button
           key={o.value}

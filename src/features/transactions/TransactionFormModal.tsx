@@ -133,11 +133,14 @@ function TransactionFormDialog() {
   const accountOptions = accounts.filter((a) => !a.archived || a.id === draft.accountId || a.id === draft.toAccountId);
   const refundCandidates = useMemo(() => {
     if (draft.type !== 'refund') return [];
-    return transactions
-      .filter((t) => t.type === 'expense' && (!draft.categoryId || t.categoryId === draft.categoryId))
-      .sort((a, b) => (a.date < b.date ? 1 : -1))
-      .slice(0, 60);
-  }, [transactions, draft.type, draft.categoryId]);
+    const matches = transactions
+      .filter((t) => t.type === 'expense' && t.id !== editing?.id && (!draft.categoryId || t.categoryId === draft.categoryId))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const recent = matches.slice(0, 60);
+    const source = matches.find((t) => t.id === draft.refundOf);
+    if (source && !recent.includes(source)) recent.unshift(source);
+    return recent;
+  }, [transactions, draft.type, draft.categoryId, draft.refundOf, editing?.id]);
   const linkedRefunds = editing ? transactions.filter((t) => t.refundOf === editing.id).length : 0;
 
   const set = <K extends keyof TransactionDraft>(field: K, value: TransactionDraft[K]) => {
@@ -170,8 +173,8 @@ function TransactionFormDialog() {
     }
     submitting.current = true;
     const r = editing ? updateTransaction(editing.id, result.value) : addTransaction(result.value);
-    submitting.current = false;
     if (!r.ok) {
+      submitting.current = false;
       setFormError(r.error);
       return;
     }
@@ -304,7 +307,10 @@ function TransactionFormDialog() {
                     id={id}
                     ref={ref('categoryId')}
                     value={draft.categoryId}
-                    onChange={(e) => set('categoryId', e.target.value)}
+                    onChange={(e) => {
+                      set('categoryId', e.target.value);
+                      if (draft.refundOf) set('refundOf', '');
+                    }}
                     aria-describedby={describedBy}
                     invalid={invalid}
                   >
@@ -355,7 +361,7 @@ function TransactionFormDialog() {
                 optional
                 error={errors.refundOf}
                 className={styles.full}
-                hint="連結原始支出後，退款金額不能超過尚未退款的部分。"
+                hint="列出同類別最近 60 筆。更早的消費可從原交易新增退款，合計不能超過原金額。"
               >
                 {({ id, describedBy, invalid }) => (
                   <SelectInput id={id} ref={ref('refundOf')} value={draft.refundOf} onChange={(e) => {

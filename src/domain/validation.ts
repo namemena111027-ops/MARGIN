@@ -101,10 +101,11 @@ export function validateTransactionDraft(
   let refundOf: string | null = null;
   if (draft.type === 'refund' && draft.refundOf) {
     const original = ctx.transactions.find((t) => t.id === draft.refundOf);
-    if (!original || original.type !== 'expense') {
+    if (!original || original.type !== 'expense' || original.id === ctx.editingId) {
       errors.refundOf = '找不到原始支出，請重新選擇或留空';
     } else {
       refundOf = original.id;
+      if (!errors.date && draft.date < original.date) errors.date = '退款日期不能早於原始支出';
       if (amount.ok && amount.value > 0) {
         const already = refundedAmount(ctx.transactions, original.id, ctx.editingId);
         const maxRefund = original.amount - already;
@@ -115,6 +116,20 @@ export function validateTransactionDraft(
       if (!errors.categoryId && categoryId !== original.categoryId) {
         errors.categoryId = '退款分類需與原始支出相同';
       }
+    }
+  }
+
+  // Validate the purchase as well as the return. Otherwise a later edit
+  // could retroactively invalidate a previously correct refund.
+  if (ctx.editingId) {
+    const returns = ctx.transactions.filter((t) => t.type === 'refund' && t.refundOf === ctx.editingId);
+    if (returns.length && draft.type !== 'expense') {
+      errors.title = '這筆支出已有退款，請先編輯退款解除關聯，再變更交易類型';
+    } else if (returns.length) {
+      const refunded = returns.reduce((sum, t) => sum + t.amount, 0);
+      if (amount.ok && amount.value < refunded) errors.amountText = '金額不能低於已退款的 ' + formatMoney(refunded, ctx.currency);
+      if (returns.some((t) => t.categoryId !== categoryId)) errors.categoryId = '已有關聯退款，請先解除關聯再更換分類';
+      if (!errors.date && returns.some((t) => t.date < draft.date)) errors.date = '支出日期不能晚於已關聯的退款';
     }
   }
 

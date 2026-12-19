@@ -68,3 +68,21 @@ describe('parseTags', () => {
     expect(parseTags('旅行, #出差  Work work、家庭')).toEqual(['旅行', '出差', 'Work', '家庭']);
   });
 });
+
+describe('linked expense integrity in both directions', () => {
+  const refund = tx({ type: 'refund', amount: 700, refundOf: original.id, date: '2026-12-14' });
+  const edit = { ...ctx, editingId: original.id, transactions: [original, refund] };
+  const purchase = { ...base, date: original.date, amountText: '1000' };
+  it('rejects a reduction below the linked amount, a category switch or a later purchase date', () => {
+    expect(validateTransactionDraft({ ...purchase, amountText: '699' }, edit).ok).toBe(false);
+    expect(validateTransactionDraft({ ...purchase, categoryId: 'cat_transport' }, edit).ok).toBe(false);
+    expect(validateTransactionDraft({ ...purchase, date: '2026-12-15' }, edit).ok).toBe(false);
+    expect(validateTransactionDraft({ ...purchase, amountText: '700' }, edit).ok).toBe(true);
+  });
+  it('prevents self-links and predating but permits a next-month refund', () => {
+    const returned = { ...base, type: 'refund' as const, refundOf: original.id };
+    expect(validateTransactionDraft(returned, { ...ctx, editingId: original.id }).ok).toBe(false);
+    expect(validateTransactionDraft({ ...returned, date: '2026-12-09' }, ctx).ok).toBe(false);
+    expect(validateTransactionDraft({ ...returned, date: '2027-01-01' }, ctx).ok).toBe(true);
+  });
+});

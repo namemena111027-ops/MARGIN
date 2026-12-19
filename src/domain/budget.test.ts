@@ -71,3 +71,8 @@ describe('budgetsForMonth', () => {
     expect(effectiveOverall(budgetsForMonth([], '2026-12'))).toBeNull();
   });
 });
+
+it('does not drop a whole percentage point through floating point truncation', () => {
+  expect(budgetStatus(100, 29).percent).toBe(29);
+  expect(budgetStatus(100, 58).percent).toBe(58);
+});

@@ -30,6 +30,8 @@ export default function GoalsPage() {
   const active = goals.filter((x) => !x.completedAt);
   const done = goals.filter((x) => x.completedAt);
   const totalSaved = active.reduce((s, x) => s + x.currentAmount, 0);
+  // Excess in one dedicated fund cannot erase a shortage in another.
+  const totalShortfall = active.reduce((s, x) => s + Math.max(0, x.targetAmount - x.currentAmount), 0);
   const totalTarget = active.reduce((s, x) => s + x.targetAmount, 0);
 
   return (
@@ -61,15 +63,16 @@ export default function GoalsPage() {
         <>
           {active.length > 0 && (
             <div className={g.summary}>
-              <span>
-                進行中 <strong>{active.length}</strong> 個目標
-              </span>
-              <span>
-                已存 <strong>{formatMoney(totalSaved, currency)}</strong> / {formatMoney(totalTarget, currency)}
-              </span>
-              <span>
-                尚差 <strong>{formatMoney(Math.max(totalTarget - totalSaved, 0), currency)}</strong>
-              </span>
+              <div>
+                <p>進行中 · {active.length} 個目標</p>
+                <strong>{formatMoney(totalSaved, currency)}</strong>
+                <span> 已存入</span>
+              </div>
+              <div className={g.combined}>
+                <div>目標總額 {formatMoney(totalTarget, currency)}</div>
+                <ProgressBar ratio={totalTarget > 0 ? 1 - totalShortfall / totalTarget : 0} label="各目標達成進度（超額部分不跨目標抵扣）" />
+                <div>各目標合計尚差 {formatMoney(totalShortfall, currency)}</div>
+              </div>
             </div>
           )}
           <div className={g.grid}>
@@ -241,9 +244,9 @@ function GoalCard({
       <div className={g.amounts}>
         <span className={g.current}>{money(goal.currentAmount)}</span>
         <span className={g.target}>/ {money(goal.targetAmount)}</span>
-        <span className={g.pct}>{formatPercent(Math.min(ratio, 9.99))}</span>
+        <span className={g.pct}>{formatPercent(ratio)}</span>
       </div>
-      <ProgressBar ratio={ratio} level={reached ? 'normal' : 'normal'} label={`${goal.title}完成度 ${formatPercent(Math.min(ratio, 1))}`} />
+      <ProgressBar ratio={ratio} label={`${goal.title}完成度 ${formatPercent(Math.min(ratio, 1))}`} />
 
       <dl className={g.facts}>
         <div>

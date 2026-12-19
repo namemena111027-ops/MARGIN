@@ -117,7 +117,7 @@ export default function InsightsPage() {
       <p className={styles.pageIntroText}>
         {formatMonthLabel(a.month)}・比較基準：{a.comparison.label}
         {a.comparison.partial && `（本月計至 ${formatDate(a.today, dateFormat)}，與上月相同天數比較）`}
-        。所有數字皆可追溯到交易明細；分析只描述資料，不推論原因。
+        。支出含退款沖抵，不含轉帳。
       </p>
 
       <div className={styles.grid}>
@@ -167,7 +167,7 @@ export default function InsightsPage() {
         </Card>
       </div>
 
-      <Card title="排行" subtitle={formatMonthLabel(a.month)} id="rankings">
+      <Card title="消費排行" subtitle={formatMonthLabel(a.month)} id="rankings">
         <div className={s.ranks}>
           {rankCard(
             <Crown size={16} />,

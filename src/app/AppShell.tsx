@@ -65,7 +65,10 @@ export function AppShell() {
 
   return (
     <div className={[styles.shell, collapsed && styles.collapsed].filter(Boolean).join(' ')}>
-      <a className={styles.skip} href="#main">
+      <a className={styles.skip} href="#main" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById('main')?.focus();
+      }}>
         跳到主要內容
       </a>
       <Sidebar />

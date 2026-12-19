@@ -330,3 +330,22 @@ describe('demo data', () => {
     for (const g of demo.goals) expect(g.currentAmount).toBe(g.entries.reduce((s, e) => s + e.amount, 0));
   });
 });
+
+it('retains read access to a full ledger when all writes hit quota', () => {
+  const data = sampleData();
+  expect(saveData(data).ok).toBe(true);
+  const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+  try {
+    expect(loadData()).toMatchObject({ status: 'ok', data });
+    expect(saveData(data)).toMatchObject({ ok: false, reason: 'quota' });
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+it('rejects an over-refunded backup before the confirmation step', () => {
+  const data = sampleData();
+  data.transactions[1]!.amount = 1_001;
+  const r = parseBackup(createBackup(data, 'test'));
+  expect(!r.ok && r.error).toContain('退款');
+});

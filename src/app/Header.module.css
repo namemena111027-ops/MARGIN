@@ -2,9 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -39,7 +37,8 @@
   font-size: var(--fs-caption);
   color: var(--text-tertiary);
   font-weight: var(--fw-medium);
-  letter-spacing: 0.04em;
+  letter-spacing: .09em;
+  text-transform: uppercase;
   margin-left: var(--space-2);
 }
 
@@ -50,7 +49,30 @@
 }
 
 .search {
-  width: 220px;
+  width: clamp(180px,17vw,260px);
+  position: relative;
+  margin-inline-end: 6px;
+}
+.search input:not(:focus) {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.search kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  line-height: 20px;
+  text-align: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  font-size: var(--fs-caption);
+  pointer-events: none;
+}
+.search:focus-within kbd, .search:has(input:not(:placeholder-shown)) kbd {
+  display: none;
 }
 
 .month {
@@ -58,14 +80,14 @@
   align-items: center;
   gap: 2px;
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--control-corner);
   height: var(--control-h);
   padding: 0 2px;
 }
 
 .monthLabel {
-  min-width: 118px;
+  min-width: 100px;
   text-align: center;
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
@@ -117,18 +139,21 @@
     font-size: 18px;
   }
   .addLabel,
-  .settingsLink {
+  .actions .settingsLink {
     display: none;
   }
   .month {
     order: 3;
-    width: 100%;
+    font-size: var(--fs-small);
+    border: 0;
     justify-content: space-between;
   }
   .monthLabel {
+    min-width: 88px;
     flex: 1;
   }
-  .desktopAdd {
+  .actions {display: none;}
+  .actions .desktopAdd {
     display: none;
   }
 }

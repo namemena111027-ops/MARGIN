@@ -69,6 +69,13 @@ for (const n of SIZES) {
     await page.locator('#transactions-search').fill('早餐');
     await page.waitForFunction((total) => document.querySelector('[data-testid="tx-count"]')?.textContent !== String(total), n);
   });
+  const filterSort = await time(async () => {
+    await page.locator('#transactions-search').fill('');
+    await page.getByRole('button', { name: '篩選' }).click();
+    await page.getByLabel('最低金額').fill('500');
+    await page.getByLabel('排序').selectOption('amount-desc');
+    await page.waitForFunction(() => document.querySelectorAll('[data-testid="transaction-row"]').length > 0);
+  });
   const openInsights = await time(async () => {
     await page.goto(`${BASE}#/insights`);
     await page.getByRole('heading', { name: '分類分析' }).waitFor();
@@ -83,12 +90,18 @@ for (const n of SIZES) {
     await dialog.waitFor({ state: 'hidden' });
   });
   const longTasks = await page.evaluate(() => window.__longTasks ?? []);
+  // Playwright's clock virtualizes performance. Measure the Chromium JS heap outside it.
+  const cdp = await context.newCDPSession(page);
+  const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+  await cdp.detach();
   results.push({
     transactions: n,
     storageKChars: Math.round(bytes / 1000),
     loadOverviewMs: loadOverview,
     transactionsAllMs: openTransactionsAll,
     searchMs: search,
+    filterSortMs: filterSort,
+    heapMB: Math.round(usedSize / 1048576),
     insightsMs: openInsights,
     addTransactionMs: addTransaction,
     longestTaskMs: Math.round(Math.max(0, ...longTasks)),

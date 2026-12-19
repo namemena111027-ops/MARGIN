@@ -1,16 +1,34 @@
 .summary {
   display: flex;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-6);
   flex-wrap: wrap;
   font-size: var(--fs-small);
-  color: var(--text-secondary);
-}
-
-.summary strong {
-  color: var(--text-primary);
+  color: var(--paper-ink);
+  border-radius: var(--card-corner);
+  corner-shape: superellipse(1.23);
+  padding: var(--space-6);
+  background: var(--paper);
   font-variant-numeric: tabular-nums;
 }
-
+.summary strong {
+  display: inline-block;
+  font: 600 var(--fs-display)/var(--lh-display) var(--font-figures);
+  letter-spacing: -.03em;
+  margin-top: 4px;
+}
+.combined {
+  display: flex;
+  flex: 1 0 200px;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  max-width: 65%;
+}
+@media (max-width: 600px) {
+  .combined {max-width: 100%;}
+  .summary {gap: 14px; padding: 18px;}
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -27,7 +45,8 @@
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--card-corner);
+  corner-shape: superellipse(1.23);
   box-shadow: var(--shadow-1);
   padding: var(--space-5);
   display: flex;
@@ -108,7 +127,9 @@
 }
 
 .current {
-  font-size: 24px;
+  font-size: 28px;
+  font-family: var(--font-figures);
+  letter-spacing: -.02em;
   line-height: 32px;
   font-weight: var(--fw-semibold);
   letter-spacing: -0.01em;

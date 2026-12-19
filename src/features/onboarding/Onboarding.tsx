@@ -1,16 +1,19 @@
-import { ArrowLeft, ArrowRight, Check, FlaskConical, Lock, Plus, Trash2 } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, Check, FlaskConical, Lock, Plus, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../../components/ui/Button';
 import { ctl, Field, MoneyInput, SelectInput, TextInput } from '../../components/ui/Field';
 import { Wordmark } from '../../components/ui/Logo';
 import { Segmented } from '../../components/ui/misc';
 import { ACCOUNT_TYPE_LABEL } from '../../data/defaults';
-import { formatMonthLabel, monthOf } from '../../domain/dates';
+import { generateDemoData } from '../../data/demo';
+import { totalsForMonth } from '../../domain/stats';
+import { formatMoney } from '../../domain/money';
+import { addMonths, formatMonthLabel, monthOf } from '../../domain/dates';
 import { newId } from '../../domain/ids';
 import { CURRENCIES, CURRENCY_CODES, currencyInfo, parseAmount, toPlainNumber } from '../../domain/money';
 import type { Account, AccountType, CurrencyCode, TransactionType } from '../../domain/types';
 import { validateTransactionDraft, type TransactionInput } from '../../domain/validation';
-import { finishOnboarding, loadDemoData, completeOnboarding } from '../../store/actions';
+import { finishOnboarding, loadDemoData } from '../../store/actions';
 import { store, useAppData } from '../../store/store';
 import { toast, useUI } from '../../store/ui';
 import styles from './Onboarding.module.css';
@@ -25,6 +28,32 @@ interface AccountRow {
 }
 
 const CURRENCY_NAME: Record<CurrencyCode, string> = { TWD: '新台幣', USD: '美元', JPY: '日圓', EUR: '歐元', HKD: '港幣' };
+
+// This preview never touches storage. The same deterministic generator
+// supplies the opt-in sample ledger on the next screen.
+function SampleWindow({ today }: { today: string }) {
+  const [offset, setOffset] = useState(0);
+  const sample = useMemo(() => generateDemoData(today), [today]);
+  const month = addMonths(monthOf(today), offset);
+  const totals = totalsForMonth(sample.transactions, month);
+  return (
+    <section className={styles.window} aria-label="範例收支預覽">
+      <div className={styles.sampleTop}>
+        <span><FlaskConical size={15} aria-hidden="true" /> 範例資料</span>
+        <div>
+          <IconButton size="sm" label="預覽前一個月" disabled={offset === -2} onClick={() => setOffset(offset - 1)}><ChevronLeft size={17} /></IconButton>
+          {formatMonthLabel(month)}
+          <IconButton size="sm" label="預覽下一個月" disabled={offset === 0} onClick={() => setOffset(offset + 1)}><ChevronRight size={17} /></IconButton>
+        </div>
+      </div>
+      <div className={styles.sampleFigure} aria-live="polite">
+        <span>本月淨結餘</span>
+        <strong key={month}>{formatMoney(totals.net, 'TWD', { sign: 'always' })}</strong>
+        <p>收入 {formatMoney(totals.income, 'TWD')} <span>／</span> 支出 {formatMoney(totals.expense, 'TWD')}</p>
+      </div>
+    </section>
+  );
+}
 
 export function Onboarding() {
   const today = useUI((s) => s.today);
@@ -78,8 +107,7 @@ export function Onboarding() {
 
   const startDemo = () => {
     setBusy(true);
-    const r = loadDemoData(today);
-    const c = r.ok ? completeOnboarding() : r;
+    const c = loadDemoData(today);
     setBusy(false);
     if (!c.ok) toast.error(c.error);
     else toast.success('已載入範例資料。可在「設定」或上方提示列隨時清除。');
@@ -125,34 +153,24 @@ export function Onboarding() {
     else toast.success('設定完成！');
   };
 
-  const welcome = (
-    <div className={styles.welcome}>
-      <Wordmark size={40} />
-      <h1 className={styles.title} ref={headingRef} tabIndex={-1}>
-        看清楚錢花去哪裡
-      </h1>
-      <p className={styles.lead}>記錄收入與支出、設定預算、追蹤儲蓄目標，所有數字都可以追溯到每一筆交易。</p>
-      <ul className={styles.points}>
-        <li>
-          <Check size={16} aria-hidden="true" /> 本月收支、分類占比與預算進度一目了然
-        </li>
-        <li>
-          <Check size={16} aria-hidden="true" /> 洞察只描述資料，並附上計算方式
-        </li>
-        <li>
-          <Lock size={16} aria-hidden="true" /> 資料只存在這個瀏覽器，不會上傳或同步
-        </li>
-      </ul>
-      <div className={styles.welcomeActions}>
-        <Button variant="primary" icon={<ArrowRight size={16} aria-hidden="true" />} onClick={() => go(0)} data-testid="onboarding-start">
-          開始設定
-        </Button>
-        <Button icon={<FlaskConical size={16} aria-hidden="true" />} onClick={startDemo} loading={busy} data-testid="onboarding-demo">
-          先用範例資料看看
-        </Button>
+  if (step < 0) return (
+    <main className={styles.landing}>
+      <div className={styles.welcome}>
+        <Wordmark size={38} />
+        <div className={styles.message}>
+          <h1 className={styles.title} ref={headingRef} tabIndex={-1}>
+            看清每一筆收支，<br />掌握生活的<span>餘裕</span>。
+          </h1>
+          <p className={styles.lead}>記下日常開銷，了解錢花在哪裡。從每月收支、剩餘預算到儲蓄目標，都能回到原始紀錄。</p>
+          <div className={styles.welcomeActions}>
+            <Button variant="primary" onClick={() => go(0)} data-testid="onboarding-start">開始設定 <ArrowRight size={17} aria-hidden="true" /></Button>
+            <Button onClick={startDemo} loading={busy} data-testid="onboarding-demo">先用範例資料看看</Button>
+          </div>
+        </div>
+        <p className={styles.local}><Lock size={15} aria-hidden="true" /> 資料只儲存在此瀏覽器，不會自動同步。</p>
       </div>
-      <p className={styles.small}>範例資料會標示「範例」，可隨時一鍵清除，不會與你的資料混在一起。</p>
-    </div>
+      <SampleWindow today={today} />
+    </main>
   );
 
   let body: ReactNode = null;
@@ -315,9 +333,6 @@ export function Onboarding() {
   return (
     <div className={styles.screen}>
       <main className={styles.panel} aria-labelledby={step >= 0 ? 'onboarding-step-title' : undefined}>
-        {step < 0 ? (
-          welcome
-        ) : (
           <div className={styles.stepWrap} key={step}>
             <div className={styles.progressRow}>
               <Wordmark size={24} subtitle={false} />
@@ -384,7 +399,6 @@ export function Onboarding() {
               )}
             </div>
           </div>
-        )}
       </main>
     </div>
   );

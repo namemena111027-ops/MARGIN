@@ -34,7 +34,7 @@ export function BudgetMeter({ status, currency, label }: { status: BudgetStatus;
       <ProgressBar ratio={status.ratio ?? 0} level={status.level} label={`${label}預算使用率 ${status.percent ?? 0}%`} />
       <div className={styles.numbers}>
         <span>
-          <span className={styles.spent}>{formatMoney(Math.max(status.spent, 0), currency)}</span> / {formatMoney(status.amount, currency)}
+          <span className={styles.spent}>{formatMoney(status.spent, currency)}</span> / {formatMoney(status.amount, currency)}
           {status.percent !== null && <>（{status.percent}%）</>}
         </span>
         {status.over > 0 ? (

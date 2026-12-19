@@ -53,7 +53,8 @@ export function budgetStatus(amount: number, spent: number): BudgetStatus {
   else if (used * 100 >= amount * BUDGET_THRESHOLDS.caution) level = 'caution';
   else level = 'normal';
   const ratio = used / amount;
-  const raw = ratio * 100;
+  // Multiply before dividing. 0.29 * 100 is just below 29.
+  const raw = (used * 100) / amount;
   const percent = used >= amount ? Math.round(raw) : Math.floor(raw);
   return { amount, spent, remaining, over, ratio, percent, level };
 }

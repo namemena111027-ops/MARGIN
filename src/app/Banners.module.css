@@ -42,13 +42,18 @@
 }
 
 .demo {
-  background: var(--info-soft);
-  border-color: color-mix(in srgb, var(--info) 25%, transparent);
+  border: 0;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  gap: var(--space-2);
+  font-size: var(--fs-caption);
 }
-.demo > svg {
-  color: var(--info);
+.demo > svg, .demo strong { color: var(--accent-text); }
+.demo button { font-size: var(--fs-caption); height: 30px; padding: 0 6px; }
+@media (max-width: 960px) {
+  .demo .text span { display: none; }
 }
-
 .warn {
   background: var(--warning-soft);
   border-color: color-mix(in srgb, var(--warning) 30%, transparent);
@@ -66,11 +71,11 @@
 }
 
 @media (max-width: 767px) {
-  .banner {
+  .banner:not(.demo) {
     flex-wrap: wrap;
     padding: var(--space-3);
   }
-  .actions {
+  .banner:not(.demo) .actions {
     width: 100%;
   }
 }

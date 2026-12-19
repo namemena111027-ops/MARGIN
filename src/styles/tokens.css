@@ -8,49 +8,49 @@
   color-scheme: light;
 
   /* Surfaces */
-  --bg: #f3f4f3;
+  --bg: #f5f7f6;
   --surface: #ffffff;
-  --surface-2: #f7f8f7;
-  --surface-sunken: #eceeec;
+  --surface-2: #f7f9f8;
+  --surface-sunken: #edf1ef;
   --surface-elevated: #ffffff;
   --overlay: rgba(17, 20, 23, 0.45);
 
   /* Sidebar (graphite) */
-  --sidebar-bg: #1d2124;
-  --sidebar-text: #b9c0c6;
-  --sidebar-text-muted: #9aa3ab;
+  --sidebar-bg: #182624;
+  --sidebar-text: #ccd7d4;
+  --sidebar-text-muted: #adbfba;
   --sidebar-text-strong: #ffffff;
   --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #35504a;
   --sidebar-border: rgba(255, 255, 255, 0.08);
 
   /* Text */
-  --text-primary: #1b1e21;
-  --text-secondary: #545c63;
-  --text-tertiary: #636b72;
+  --text-primary: #192b28;
+  --text-secondary: #52635f;
+  --text-tertiary: #60706d;
   --text-on-accent: #ffffff;
 
   /* Lines */
-  --border: #e2e5e3;
-  --border-strong: #c9cfcb;
-  --border-input: #8c948f;
+  --border: #dfe7e3;
+  --border-strong: #cbd6d1;
+  --border-input: #85958e;
 
   /* Brand + semantic */
-  --accent: #3d7155;
-  --accent-hover: #335f47;
-  --accent-pressed: #2a4f3b;
-  --accent-soft: #e4eee8;
-  --accent-text: #2f6447;
-  --brand-green: #5f8b70;
+  --accent: #206852;
+  --accent-hover: #195743;
+  --accent-pressed: #154734;
+  --accent-soft: #e1f1e9;
+  --accent-text: #1b654f;
+  --brand-green: #59af8a;
 
-  --income: #23784a;
+  --income: #157351;
   --income-soft: #e3f1e8;
-  --expense: #b93a33;
+  --expense: #b3453a;
   --expense-soft: #fbeae8;
   --transfer: #4b5563;
   --transfer-soft: #eceff1;
   --warning: #9a5b00;
-  --warning-fill: #e09a1c;
+  --warning-fill: #d79735;
   --warning-soft: #fdf2df;
   --danger: #b93a33;
   --danger-hover: #a0312b;
@@ -61,35 +61,35 @@
 
   --focus: #2563eb;
 
-  /* Charts (validated with the dataviz palette validator, see docs/DESIGN_SYSTEM.md) */
-  --chart-income: #2f8a57;
-  --chart-expense: #ec8a7c;
-  --chart-net: #30363d;
+  /* Stable category slots across all charts and ledgers. */
+  --chart-income: #389574;
+  --chart-expense: #e48b72;
+  --chart-net: #243e3a;
   --chart-grid: #e7e9e8;
-  --chart-axis: #c2c7c4;
+  --chart-axis: #d1dfda;
   --chart-cursor: rgba(27, 30, 33, 0.06);
-  --cat-0: #257de0;
-  --cat-1: #f47230;
-  --cat-2: #00b894;
-  --cat-3: #f2a600;
-  --cat-4: #ee7fac;
-  --cat-5: #008a17;
-  --cat-6: #6a4ce2;
-  --cat-7: #ec4647;
-  --cat-8: #8a5a9e;
-  --cat-other: #a3aaaf;
+  --cat-0: #688cbf;
+  --cat-1: #ecae55;
+  --cat-2: #79baa2;
+  --cat-3: #bd8245;
+  --cat-4: #df866d;
+  --cat-5: #568a68;
+  --cat-6: #2a826d;
+  --cat-7: #bd6378;
+  --cat-8: #9483bd;
+  --cat-other: #a5b6b0;
 
   /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --fs-display: 30px;
   --lh-display: 38px;
-  --fs-h1: 22px;
-  --lh-h1: 30px;
-  --fs-h2: 17px;
-  --lh-h2: 24px;
-  --fs-h3: 15px;
-  --lh-h3: 22px;
+  --fs-h1: 25px;
+  --lh-h1: 34px;
+  --fs-h2: 19px;
+  --lh-h2: 28px;
+  --fs-h3: 16px;
+  --lh-h3: 24px;
   --fs-body: 14px;
   --lh-body: 22px;
   --fs-small: 13px;
@@ -113,23 +113,35 @@
   --space-10: 64px;
 
   /* Radius */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-xs: 6px;
+  --radius-sm: calc(var(--control-h) * .25);
+  --radius-md: 14px;
+  --radius-lg: 18px;
   --radius-full: 999px;
 
+  --radius-xl: 24px;
+  --corner-factor: 1;
+  --card-corner: calc(var(--radius-lg) * var(--corner-factor));
+  --dialog-corner: calc(var(--radius-xl) * var(--corner-factor));
+  --control-corner: calc(var(--control-h) * .26 * var(--corner-factor));
+  --mini-corner: calc(var(--control-h-sm) * .27 * var(--corner-factor));
+  --font-figures: "SF Pro Display", "Helvetica Neue", Arial, var(--font-sans);
+  --ease-travel: cubic-bezier(.124, 1, .332, 1);
+  --ease-data: cubic-bezier(.28, .12, .18, 1);
+  --paper: #e5f1e9;
+  --paper-ink: #143e33;
+
   /* Elevation */
-  --shadow-1: 0 1px 2px rgba(16, 24, 20, 0.05);
+  --shadow-1: 0 2px 4px rgb(23 49 39 / .025);
   --shadow-2: 0 4px 16px rgba(16, 24, 20, 0.1), 0 1px 3px rgba(16, 24, 20, 0.06);
   --shadow-3: 0 18px 48px rgba(16, 24, 20, 0.18), 0 2px 8px rgba(16, 24, 20, 0.08);
 
   /* Sizing */
-  --control-h: 38px;
+  --control-h: 40px;
   --control-h-sm: 32px;
-  --sidebar-w: 236px;
-  --sidebar-w-collapsed: 68px;
-  --header-h: 64px;
+  --sidebar-w: 218px;
+  --sidebar-w-collapsed: 76px;
+  --header-h: 78px;
   --mobile-nav-h: 64px;
 
   /* Motion (see docs/MOTION_SPEC.md) */
@@ -138,17 +150,19 @@
   --dur-normal: 180ms;
   --dur-medium: 240ms;
   --dur-slow: 320ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(.16,.9,.32,1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --press-scale: 0.97;
+  --ease-spring: cubic-bezier(.20,.85,.30,1.045);
+  --press-scale: .982;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #111315;
-  --surface: #1a1d20;
+  --paper: #203b34;
+  --paper-ink: #dcf7e9;
+  --bg: #101817;
+  --surface: #192321;
   --surface-2: #1f2326;
   --surface-sunken: #15181a;
   --surface-elevated: #23272b;
@@ -232,4 +246,8 @@
   --dur-medium: 0ms;
   --dur-slow: 0ms;
   --press-scale: 1;
+}
+
+@supports (corner-shape: superellipse(1.23)) {
+  :root { --corner-factor: 1.16; }
 }

@@ -1,77 +1,38 @@
-# MARGIN 專案狀態
+# MARGIN · 改版起點與工作記錄
 
-最後更新：2026-12-14 · 分支 `claude/gracious-ramanujan-igsm4e` · 版本 0.1.0
+2026-12-18，從 [main 的 c12aa2c](https://github.com/namemena111027-ops/MARGIN/tree/c12aa2c5ad40ec8a21c87e23ddef6233a2145017) 盤點。舊文件的「尚未部署」已過期。原站提供的 index-CVR10V3r.js 與基線建置相符。先以 12 月 18 日固定時鐘，在隔離環境開啟引導並走查六頁。原版本 npm run check 通過，146 項測試。正式版驗收另記。
 
-## 一句話
+## 架構與保留範圍
 
-V1、V1.1 與 V1.2 的功能已實作並在本機以自動化測試驗證；**網站尚未部署**，因此沒有正式網址，也沒有任何「在正式網站上驗證」的項目。
+HTML 入口載入 React 19，TypeScript 與 Vite、CSS Modules、Lucide、Recharts，依 hash 延遲載入頁面。AppShell 持有標題、快捷鍵與共用交易對話框。store 的 useSyncExternalStore 訂閱與本機寫入共用，ui 保存月份等短期狀態。services 提供 schema、CSV、備份與儲存。既有 Vitest、Playwright、axe、效能腳本與 Pages Actions 沿用。保留 margin.data、既有資料 ID 與離線資料格式。無後端或銀行連線。
 
-## 頁面
+| 位置 | 實際問題與影響 | 成因與處理 | 優先 |
+|---|---|---|---|
+| 首次使用 | 中央條列卡四周空白多，難以預期體驗 | 跨螢幕重排歡迎區，保留自行設定及範例兩條路 | P1 |
+| 總覽 | 四張數字卡同權，六個月有三個空格，找不到月底淨額 | 重排收支、結餘與估計，圖表根據資料密度選初始期間 | P0 |
+| 交易紀錄 | 彩色標記與多列重複範例標籤分散注意力，編輯原消費可能破壞退款上限 | 統整動作與列表、預先檢查關聯，不移除每筆範例識別 | P0 |
+| 預算管理 | 大面積狀態說明跟總預算競爭，餘額與使用率離得遠 | 明確剩餘與進度，分類用量連續過渡 | P1 |
+| 支出分析 | 排行與比較都像文字表，來源入口不突出 | 強化數字欄、分類關聯、可點選狀態與說明 | P1 |
+| 儲蓄目標 | 同等字級使尚缺與已存不易分辨 | 已存與目標分層，保留獨立加減與達標 | P1 |
+| 設定 | 管理清單與說明段落層級接近 | 共用標題、間距、輸入元件、清楚的危險操作 | P1 |
+| 全站 | 多處重複中英文，藍底長說明擠壓首屏，按鍵和彈窗運動缺乏關聯 | 收斂為標題、精簡標記、選取滑塊與來源導向的轉場 | P1 |
 
-| 頁面 | 路由 | 狀態 |
-| --- | --- | --- |
-| 新手引導 | （首次開啟） | 完成，E2E 測試 |
-| 總覽 | `#/overview` | 完成，E2E 測試 |
-| 交易紀錄 | `#/transactions` | 完成，E2E 測試 |
-| 預算管理 | `#/budgets` | 完成，E2E 測試 |
-| 支出分析 | `#/insights` | 完成，部分 E2E（數字一致、空狀態）；圖表只做截圖檢查 |
-| 儲蓄目標 | `#/goals` | 完成，E2E 測試（建立、存入、提領、完成） |
-| 設定 | `#/settings` | 完成；備份／還原／重設／範例資料／主題有 E2E；分類與帳戶管理、幣別、日期格式、操作紀錄**沒有**自動化測試 |
+## 資料與實作依賴
 
-## 完成度
-
-| 類別 | 項目 | 狀態 |
-| --- | --- | --- |
-| P0 | 交易 CRUD、整數金額、收入／支出／退款／轉帳規則、月份統計、預算、持久化、備份還原、CSV 匯入、範例資料標記、無障礙基本要求、響應式 | 已實作並測試 |
-| P1 | 組合篩選、排序、CSV 匯出、複製上月預算、可解釋洞察、異常提示、儲蓄目標、深色模式、動效與減少動態、新手引導、月底估算 | 已實作並測試 |
-| P2 | 分類／帳戶管理、幣別與日期格式、操作紀錄、跨分頁同步、目標編輯 | 已實作，**未**自動化測試 |
-| V2 | 定期交易、信用卡帳單週期、分期、拆分交易 | **未實作** |
-| V3 | 跨裝置同步、進階預測、外部整合（銀行 API） | **未實作**（暫緩） |
-| 其他 | 自訂預算週期、多幣別與匯率、加密、雲端備份、PWA／離線安裝、收據附件、其他語言 | **未實作** |
-
-詳細逐項狀態見 [REQUIREMENTS.md](REQUIREMENTS.md)，驗收矩陣見 [TEST_PLAN.md](TEST_PLAN.md)。
-
-## 部署狀態：BLOCKED
-
-- 已加入 `.github/workflows/deploy-pages.yml`（推送到 `main` 或手動觸發 → 型別檢查、lint、單元測試 → 建置 → 部署到 Pages）與 `.github/workflows/ci.yml`。
-- 透過 GitHub API 查到：repo `namemena111027-ops/MARGIN` 為**私人**、擁有者為個人帳號、`has_pages = false`、預設分支 `main`。
-- **CI 已實際執行並通過**：推送 commit `7281189` 後，GitHub Actions 的 CI（run 49291397602）在 GitHub 的 ubuntu runner 上完成 npm ci、型別檢查、lint、單元測試、build、安裝 Playwright 與 E2E＋axe，全部 success（以 Actions API 讀取各步驟結果）。
-- **部署 workflow 沒有執行過**：它只在推送到 `main` 時觸發，而此環境只允許推送到工作分支，也無法啟用 Pages（`has_pages = false`）。因此**沒有正式網址**。
-- 讓網站上線需要 repo 擁有者：
-  1. 合併工作分支到 `main`。
-  2. Settings → Pages → Source 選 **GitHub Actions**。
-  3. 私人 repo 需要付費方案才能使用 Pages（GitHub Pro／Team／Enterprise）；否則需改為公開 repo。
-  4. 在 Actions 分頁確認「Deploy to GitHub Pages」成功，再用實際網址跑一次核心流程（或設定 `E2E_BASE_URL=<網址> npx playwright test`）。
-
-## 技術架構
-
-```
-src/
-  domain/      純函式：型別、金額、日期、統計、預算、月底估算、洞察、查詢、驗證（無 React）
-  services/    storage（localStorage）、schema 驗證、migrations、backup、csv
-  data/        預設分類／帳戶、範例資料產生器
-  store/       useSyncExternalStore 資料 store（commit = 先寫入再通知）、actions、UI 狀態
-  components/  UI 元件（Button、Field、Modal、Toaster…）
-  features/    圖表、交易、預算、洞察、目標、設定、新手引導
-  pages/       六個頁面（延遲載入）
-  app/         AppShell、Sidebar、Header、MobileNav、hash router
-  styles/      tokens.css、base.css
-e2e/           Playwright 測試
-scripts/       截圖／響應式、效能
+```mermaid
+flowchart TD
+  edit[表單或匯入] --> check[輸入與關聯驗證]
+  check --> store[統一交易與本機保存]
+  store --> stats[月份與分類統計]
+  store --> list[篩選交易與匯出]
+  stats --> summary[總覽和支出分析]
+  stats --> budget[預算與餘額]
+  stats --> forecast[月底趨勢]
+  store --> goals[獨立儲蓄目標]
 ```
 
-技術：React 19、TypeScript 5.9、Vite 8、Recharts 3、lucide-react、Vitest 5、Testing Library、Playwright 1.63、axe-core。
+修改 src/styles、app、components/ui、features、pages、domain/validation、services、測試與文件。新增參考研究、視覺識別資產、回歸案例與驗收記錄。主要風險見 [風險表](RISK_REGISTER.md)。分期、拆帳、完整信用卡帳單、背景排程及跨裝置服務不在這一版。
 
-## 已知限制
+## 12 月 19 日發布候選
 
-- 資料只存在單一瀏覽器的 localStorage；沒有雲端備份、沒有加密。
-- 月底估算是啟發式（DECISIONS D-10、BUG_TRACKER K-01）。
-- 只在 Chromium 測試；沒有實機與螢幕閱讀器測試。
-- 匯入只支援 UTF-8 CSV。
-
-## 下一步建議（依優先順序）
-
-1. 部署並在正式網址執行 E2E（`E2E_BASE_URL`）。
-2. 為分類管理、帳戶管理、幣別切換補 E2E。
-3. 在 Firefox／WebKit 執行 Playwright。
-4. V2：定期交易（先做設定與預覽，產生時防重複、可暫停）。
+完成原架構上的六頁重整、引導、財務與儲存修補。原始碼、測試與產品文件共同版控。原版本 146 個單元／元件案例及 22 個端對端案例保留，擴充至 151 和 28。固定測試資料下的 42 組頁面結果見 [responsive-results.json](responsive-results.json)，本版截圖另附在驗收包，舊 screenshots 目錄屬歷史基準。正式版必須以發布後的入口及操作另驗。

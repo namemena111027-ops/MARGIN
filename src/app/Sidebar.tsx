@@ -1,4 +1,5 @@
 import { ChartPie, LayoutDashboard, ArrowLeftRight, Lock, PanelLeftClose, PanelLeftOpen, Settings, Target, Wallet } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { LogoMark } from '../components/ui/Logo';
 import { ui, useUI } from '../store/ui';
@@ -20,14 +21,14 @@ export function Sidebar() {
   return (
     <aside className={[styles.sidebar, collapsed && styles.isCollapsed].filter(Boolean).join(' ')} aria-label="主要導覽">
       <a className={styles.brand} href={hrefFor('overview')}>
-        <LogoMark size={30} />
+        <LogoMark size={32} />
         <span className={styles.brandText}>
           <span className={styles.brandName}>MARGIN</span>
-          <span className={styles.brandSub}>Understand where your money goes.</span>
         </span>
         <span className="sr-only">（前往總覽）</span>
       </a>
-      <nav className={styles.nav}>
+      <nav className={styles.nav} style={{ '--section': NAV_ITEMS.findIndex((item) => item.name === route.name) } as CSSProperties}>
+        <span className={styles.indicator} aria-hidden="true" />
         {NAV_ITEMS.map(({ name, Icon }) => (
           <a
             key={name}
@@ -38,16 +39,13 @@ export function Sidebar() {
           >
             <Icon size={19} aria-hidden="true" />
             <span className={styles.label}>{ROUTE_TITLES[name].zh}</span>
-            <span className={styles.labelEn} aria-hidden="true">
-              {ROUTE_TITLES[name].en}
-            </span>
           </a>
         ))}
       </nav>
       <div className={styles.footer}>
         <p className={styles.privacy} title="此版本使用本機儲存，資料不會自動同步至其他裝置。">
           <Lock size={14} aria-hidden="true" />
-          <span className={styles.privacyText}>資料只儲存在這個瀏覽器，不會上傳或同步。</span>
+          <span className={styles.privacyText}>僅儲存在本機</span>
         </p>
         <button
           type="button"

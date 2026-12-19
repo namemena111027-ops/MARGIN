@@ -56,6 +56,14 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     if (!open) return;
     // Captured before the page becomes inert (which would blur the trigger).
     returnFocusRef.current = document.activeElement as HTMLElement | null;
+    const trigger = returnFocusRef.current;
+    if (trigger && trigger !== document.body && trigger.id !== 'main') {
+      const r = trigger.getBoundingClientRect();
+      const dx = (r.left + r.width / 2 - window.innerWidth / 2) * .045;
+      const dy = (r.top + r.height / 2 - window.innerHeight / 2) * .045;
+      dialogRef.current?.style.setProperty('--from-x', `${Math.max(-22, Math.min(22, dx))}px`);
+      dialogRef.current?.style.setProperty('--from-y', `${Math.max(-16, Math.min(16, dy))}px`);
+    }
     const entry = { id, el: backdropRef.current };
     stack.push(entry);
     syncInert();
@@ -113,6 +121,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   return createPortal(
     <div
       ref={backdropRef}
+      inert={closing}
       className={[styles.backdrop, closing && styles.closing].filter(Boolean).join(' ')}
       onMouseDown={(e) => {
         if (dismissible && e.target === e.currentTarget && open) onClose();

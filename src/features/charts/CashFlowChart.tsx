@@ -1,6 +1,6 @@
 import { Table2, ChartColumn } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Bar, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, ComposedChart, Line, Area, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '../../components/ui/Button';
 import { Segmented } from '../../components/ui/misc';
 import { dayOfMonth, formatMonthLabel, formatMonthShort, lastMonths, monthOf } from '../../domain/dates';
@@ -38,8 +38,8 @@ export function CashFlowChart({
   month,
   today,
   currency,
-  height = 260,
-  defaultRange = '6',
+  height = 235,
+  defaultRange = '3',
   showRangeControl = true,
 }: {
   transactions: readonly Transaction[];
@@ -59,11 +59,17 @@ export function CashFlowChart({
     () => (range === 'month' ? [] : monthlySeries(transactions, lastMonths(month, Number(range)))),
     [transactions, month, range],
   );
-  const daily = useMemo<(DayPoint & { future: boolean })[]>(() => {
+  const daily = useMemo(() => {
     if (range !== 'month') return [];
     const isCurrent = monthOf(today) === month;
     const lastDay = isCurrent ? dayOfMonth(today) : Infinity;
-    return dailySeries(transactions, month).map((p) => ({ ...p, future: p.day > lastDay }));
+    const points = dailySeries(transactions, month);
+    // Include pre-recorded entries in the same period as the totals. Do not
+    // extend an empty, flat line into the rest of the current month.
+    const lastEntry = points.reduce((last, d) => d.income || d.expense ? d.day : last, 0);
+    return points.slice(0, Math.max(lastDay, lastEntry)).map((p) => ({
+      ...p, future: p.day > lastDay, cumulativeNet: p.cumulativeIncome - p.cumulativeExpense,
+    }));
   }, [transactions, month, today, range]);
 
   // Months without any record are gaps (null), not zeros, so the chart does not invent a $0 month.
@@ -80,6 +86,7 @@ export function CashFlowChart({
       ? [
           { key: 'i', label: '累計收入', color: colors['chart-income'], shape: 'line' as const },
           { key: 'e', label: '累計支出', color: colors['chart-expense'], shape: 'line' as const },
+          { key: 'n', label: '累計結餘', color: colors['chart-net'], shape: 'line' as const },
         ]
       : [
           { key: 'i', label: '收入', color: colors['chart-income'], shape: 'rect' as const },
@@ -89,7 +96,7 @@ export function CashFlowChart({
 
   const summary =
     range === 'month'
-      ? `${formatMonthLabel(month)}每日累計收入與支出。`
+      ? `${formatMonthLabel(month)}每日累計收入、支出與結餘。`
       : `最近 ${range} 個月（${formatMonthShort(monthly[0]?.month ?? month)}–${formatMonthShort(month)}）每月收入、支出與淨現金流。`;
 
   return (
@@ -116,28 +123,35 @@ export function CashFlowChart({
         <figure className={styles.chartWrap} style={{ height, margin: 0 }} aria-label={summary} role="img">
           <ResponsiveContainer width="100%" height="100%">
             {range === 'month' ? (
-              <LineChart data={daily} margin={{ top: 8, right: 8, bottom: 0, left: 4 }}>
-                <CartesianGrid vertical={false} stroke={colors['chart-grid']} />
+              <ComposedChart data={daily} margin={{ top: 16, right: 20, bottom: 0, left: 0 }}>
+                <defs>
+                  <linearGradient id="incomeWash" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={colors['chart-income']} stopOpacity={0.19} />
+                    <stop offset="1" stopColor={colors['chart-income']} stopOpacity={0.015} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke={colors['chart-grid']} />
                 <XAxis
                   dataKey="day"
                   tickLine={false}
                   axisLine={{ stroke: colors['chart-axis'] }}
                   tick={{ ...AXIS_TICK, fill: colors['text-secondary'] }}
                   interval="preserveStartEnd"
-                  minTickGap={16}
+                  minTickGap={20}
                   tickFormatter={(d: number) => `${d} 日`}
                 />
-                <YAxis width={56} tickLine={false} axisLine={false} tick={{ ...AXIS_TICK, fill: colors['text-secondary'] }} tickFormatter={tick} />
+                <YAxis width={48} tickLine={false} axisLine={false} tick={{ ...AXIS_TICK, fill: colors['text-secondary'] }} tickFormatter={tick} />
                 <Tooltip
                   cursor={{ stroke: colors['chart-axis'], strokeWidth: 1 }}
                   content={(p: TooltipLikeProps) => {
                     const d = p.active ? (p.payload?.[0]?.payload as (DayPoint & { future: boolean }) | undefined) : undefined;
-                    if (!d || d.future) return null;
+                    if (!d) return null;
                     return (
                       <ChartTooltipBox
-                        title={`${formatMonthLabel(month)} ${d.day} 日`}
+                        title={`${formatMonthLabel(month)} ${d.day} 日${d.future ? "（預記）" : ""}`}
                         rows={[
                           { key: 'i', name: '累計收入', value: money(d.cumulativeIncome), color: colors['chart-income'], shape: 'line' },
+                          { key: 'n', name: '累計結餘', value: money(d.cumulativeIncome - d.cumulativeExpense), color: colors['chart-net'], shape: 'line' },
                           { key: 'e', name: '累計支出', value: money(d.cumulativeExpense), color: colors['chart-expense'], shape: 'line' },
                         ]}
                         footer={d.expense !== 0 ? `當日支出 ${money(d.expense)}` : undefined}
@@ -145,45 +159,30 @@ export function CashFlowChart({
                     );
                   }}
                 />
-                {monthOf(today) === month && <ReferenceLine x={dayOfMonth(today)} stroke={colors['chart-axis']} strokeDasharray="3 3" label={{ value: '今天', position: 'insideTopRight', fontSize: 11, fill: colors['text-secondary'] }} />}
-                <Line
-                  type="monotone"
-                  dataKey={(p: DayPoint & { future: boolean }) => (p.future ? null : p.cumulativeIncome)}
-                  name="累計收入"
-                  stroke={colors['chart-income']}
-                  strokeWidth={2}
-                  dot={false}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: colors.surface }}
-                  isAnimationActive={!reduced}
-                  animationDuration={420}
-                  connectNulls={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey={(p: DayPoint & { future: boolean }) => (p.future ? null : p.cumulativeExpense)}
-                  name="累計支出"
-                  stroke={colors['chart-expense']}
-                  strokeWidth={2}
-                  dot={false}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: colors.surface }}
-                  isAnimationActive={!reduced}
-                  animationDuration={420}
-                  connectNulls={false}
-                />
-              </LineChart>
+                {daily.some((p) => p.future) && <ReferenceLine x={dayOfMonth(today)} stroke={colors['chart-axis']} strokeDasharray="3 3" label={{ value: '今天', position: 'insideTopRight', fontSize: 11, fill: colors['text-secondary'] }} />}
+                <Area type="monotone" dataKey="cumulativeIncome" name="累計收入"
+                  stroke={colors['chart-income']} strokeWidth={2.5} fill="url(#incomeWash)" fillOpacity={1}
+                  dot={daily.length === 1} activeDot={{ r: 4 }} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
+                <Line type="monotone" dataKey="cumulativeExpense" name="累計支出"
+                  stroke={colors['chart-expense']} strokeWidth={2.5}
+                  dot={daily.length === 1} activeDot={{ r: 4 }} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
+                <Line type="monotone" dataKey="cumulativeNet" name="累計結餘"
+                  stroke={colors['chart-net']} strokeDasharray="5 4" strokeWidth={2}
+                  dot={daily.length === 1} activeDot={{ r: 4 }} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
+              </ComposedChart>
             ) : (
               <ComposedChart data={monthlyChart} margin={{ top: 8, right: 8, bottom: 0, left: 4 }} barGap={2} barCategoryGap="28%">
-                <CartesianGrid vertical={false} stroke={colors['chart-grid']} />
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke={colors['chart-grid']} />
                 <XAxis
                   dataKey="month"
                   tickLine={false}
                   axisLine={{ stroke: colors['chart-axis'] }}
                   tick={{ ...AXIS_TICK, fill: colors['text-secondary'] }}
                   tickFormatter={(m: string) => formatMonthShort(m)}
-                  interval={0}
+                  interval="preserveStartEnd"
                   minTickGap={4}
                 />
-                <YAxis width={56} tickLine={false} axisLine={false} tick={{ ...AXIS_TICK, fill: colors['text-secondary'] }} tickFormatter={tick} />
+                <YAxis width={48} tickLine={false} axisLine={false} tick={{ ...AXIS_TICK, fill: colors['text-secondary'] }} tickFormatter={tick} />
                 <ReferenceLine y={0} stroke={colors['chart-axis']} />
                 <Tooltip
                   cursor={{ fill: colors['chart-cursor'] }}
@@ -204,8 +203,8 @@ export function CashFlowChart({
                     );
                   }}
                 />
-                <Bar dataKey="income" name="收入" fill={colors['chart-income']} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={420} />
-                <Bar dataKey="expense" name="支出" fill={colors['chart-expense']} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={420} />
+                <Bar dataKey="income" name="收入" fill={colors['chart-income']} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
+                <Bar dataKey="expense" name="支出" fill={colors['chart-expense']} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={!reduced} animationDuration={320} animationBegin={0} />
                 <Line
                   type="monotone"
                   dataKey="net"
@@ -215,7 +214,7 @@ export function CashFlowChart({
                   dot={{ r: 3, strokeWidth: 2, stroke: colors.surface, fill: colors['chart-net'] }}
                   activeDot={{ r: 5, strokeWidth: 2, stroke: colors.surface }}
                   isAnimationActive={!reduced}
-                  animationDuration={420}
+                  animationDuration={320} animationBegin={0}
                 />
               </ComposedChart>
             )}
@@ -252,7 +251,7 @@ function CashFlowTable({
   money: (v: number) => string;
 }) {
   if (range === 'month') {
-    const rows = daily.filter((d) => !d.future && (d.income !== 0 || d.expense !== 0));
+    const rows = daily.filter((d) => d.income !== 0 || d.expense !== 0);
     return (
       <div style={{ maxHeight: 320, overflow: 'auto' }}>
         <table className={styles.dataTable}>
@@ -262,16 +261,20 @@ function CashFlowTable({
               <th scope="col">日期</th>
               <th scope="col">當日收入</th>
               <th scope="col">當日支出</th>
+              <th scope="col">累計收入</th>
               <th scope="col">累計支出</th>
+              <th scope="col">累計結餘</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((d) => (
               <tr key={d.date}>
-                <td>{d.day} 日</td>
+                <td>{d.day} 日{d.future ? "（預記）" : ""}</td>
                 <td>{money(d.income)}</td>
                 <td>{money(d.expense)}</td>
+                <td>{money(d.cumulativeIncome)}</td>
                 <td>{money(d.cumulativeExpense)}</td>
+                <td>{money(d.cumulativeIncome - d.cumulativeExpense)}</td>
               </tr>
             ))}
           </tbody>

@@ -24,9 +24,8 @@ function getStorage(): Storage | null {
   try {
     const s = globalThis.localStorage;
     if (!s) return null;
-    const probe = '__margin_probe__';
-    s.setItem(probe, '1');
-    s.removeItem(probe);
+    // A full origin can still be read. Check access without allocating a key.
+    void s.length;
     return s;
   } catch {
     return null;
@@ -40,11 +39,18 @@ export function isStorageAvailable(): boolean {
 export function loadData(): LoadResult {
   const storage = getStorage();
   if (!storage) return { status: 'unavailable' };
-  const raw = storage.getItem(DATA_KEY);
+  let raw: string | null;
+  try {
+    raw = storage.getItem(DATA_KEY);
+  } catch {
+    return { status: 'unavailable' };
+  }
   if (raw === null) return { status: 'empty' };
 
   const preserve = (): string | null => {
     // Never silently discard what we could not read: keep a copy the user can download.
+    const previous = listPreservedCorruptData().find((entry) => entry.raw === raw);
+    if (previous) return previous.key;
     const key = `${CORRUPT_KEY_PREFIX}${Date.now()}`;
     try {
       storage.setItem(key, raw);
