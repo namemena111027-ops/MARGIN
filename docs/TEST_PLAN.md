@@ -81,3 +81,15 @@ node scripts/verify-pages.mjs https://namemena111027-ops.github.io/MARGIN/ test-
 | 首次體驗 | verify-entry，Chromium 七種尺寸、WebKit 及 Firefox 各兩種 | PASS |
 | 升級 | f1dde85 建立 278 筆範例，新版開啟整份資料與總數相同，再新增 12 筆與切換 8 次主題 | PASS |
 | 真機 | iPhone、iPad、Safari、VoiceOver 及持續幀率 | NOT TESTED |
+
+## 2026-12-19 · 首筆記帳修正版
+入口 index-Bvxve7Bq.js。先建置 7e0e5dd，用 readiness.spec.ts 在歡迎頁後阻擋額外腳本。舊版 Firefox 的輸入欄位逾時。修正版在同一測試等待期間必須已能儲存，釋放後比對圖表和重新載入的數值。
+
+| 驗收對象 | 檢查 | 狀態 |
+|---|---|---|
+| 工程 | npm run check，型別、ESLint、160 個測試、正式建置 | PASS |
+| 瀏覽器 | Chromium 39/39，含新增阻擋下載案例，Firefox 和 WebKit 另驗此案例 | PASS |
+| 容錯 | Chromium 模擬 OverviewCharts 請求失敗，結餘仍正確，重載可取回交易 | PASS |
+| 版面 | 六頁七尺寸 42 組，未偵測水平溢出及瀏覽器錯誤 | PASS |
+| 升級 | 台北 12/19 合成帳本，277 筆含所有欄位與淨額對照 | PASS |
+| 偏好 | Chromium 模擬提高對比、減少透明度、強制色彩，導航模糊關閉且選取語意存在 | PASS |

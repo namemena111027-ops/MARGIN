@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { Toaster } from '../components/ui/Toaster';
 import { TransactionFormModal } from '../features/transactions/TransactionFormModal';
 import { useUI, ui } from '../store/ui';
@@ -8,10 +8,11 @@ import { Header } from './Header';
 import { MobileNav } from './MobileNav';
 import { PageFallback } from './PageFallback';
 import { navigate, ROUTE_TITLES, useRoute, type RouteName } from './router';
+import OverviewPage from '../pages/OverviewPage';
 import { Sidebar } from './Sidebar';
 
-const PAGES: Record<RouteName, React.LazyExoticComponent<() => React.JSX.Element>> = {
-  overview: lazy(() => import('../pages/OverviewPage')),
+const PAGES: Record<RouteName, ComponentType> = {
+  overview: OverviewPage,
   transactions: lazy(() => import('../pages/TransactionsPage')),
   budgets: lazy(() => import('../pages/BudgetsPage')),
   insights: lazy(() => import('../pages/InsightsPage')),

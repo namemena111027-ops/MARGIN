@@ -1,10 +1,10 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, ChevronRight, PenLine, Minus, PiggyBank, Plus, Receipt, Target, Wallet } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { prefersReducedMotion } from '../hooks/motion';
 import { navigate } from '../app/router';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 import { Button } from '../components/ui/Button';
-import { BudgetLevelBadge, Card, EmptyState, ProgressBar } from '../components/ui/misc';
+import { BudgetLevelBadge, Card, EmptyState, ProgressBar, Skeleton } from '../components/ui/misc';
 import { budgetStatus, effectiveOverall } from '../domain/budget';
 import { formatDate, formatMonthLabel, monthOf } from '../domain/dates';
 import { generateInsights, type Insight } from '../domain/insights';
@@ -13,8 +13,6 @@ import { dailyAllowance, fixedExpensesSoFar, projectMonthEnd } from '../domain/p
 import { compareValues, type Change } from '../domain/stats';
 import type { CurrencyCode } from '../domain/types';
 import { BudgetMeter, BudgetProgressList, categoryBudgetRows } from '../features/budgets/BudgetProgressList';
-import { CashFlowChart } from '../features/charts/CashFlowChart';
-import { buildDonutSlices, SpendingDonut } from '../features/charts/SpendingDonut';
 import { InsightDetailModal } from '../features/insights/InsightDetailModal';
 import { InsightList } from '../features/insights/InsightList';
 import { useLookups, useMonthAnalytics, useSettings } from '../features/shared/hooks';
@@ -26,6 +24,27 @@ import { sortTransactions } from '../domain/query';
 import styles from './pages.module.css';
 import { MetricSheet, type Metric } from './MetricSheet';
 import home from './Overview.module.css';
+
+// Recording and reading a balance must not wait for the plotting library.
+const OverviewCharts = lazy(() => import('./OverviewCharts'));
+
+class ChartBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <Card title="圖表暫時無法顯示">
+        <p role="alert">仍可記帳與核對收支。請確認網路連線後重新載入頁面。</p>
+        <Button onClick={() => navigate('transactions')}>查看交易紀錄</Button>
+      </Card>
+    );
+  }
+}
 
 type Polarity = 'up-good' | 'down-good' | 'neutral';
 
@@ -95,7 +114,6 @@ export default function OverviewPage() {
     () => generateInsights(transactions, { month: a.month, today: a.today, currency, categories, budgets }),
     [transactions, a.month, a.today, currency, categories, budgets],
   );
-  const slices = useMemo(() => buildDonutSlices(a.categories, categoryById), [a.categories, categoryById]);
   const budgetRows = useMemo(() => categoryBudgetRows(a.monthBudgets, a.categories, categoryById), [a.monthBudgets, a.categories, categoryById]);
   const recent = useMemo(() => sortTransactions(a.monthTx, 'date-desc').slice(0, 7), [a.monthTx]);
 
@@ -156,7 +174,6 @@ export default function OverviewPage() {
   const monthLabel = formatMonthLabel(a.month);
   const limit = effectiveOverall(a.monthBudgets);
   const budget = limit && budgetStatus(limit.amount, a.totals.expense);
-  const credits = a.categories.filter((c) => c.net < 0);
   const isFuture = a.month > monthOf(a.today);
 
   return (
@@ -219,46 +236,16 @@ export default function OverviewPage() {
         </button>
       )}
 
-      <div className={home.charts}>
-        <Card title="收支趨勢" id="cashflow">
-          <CashFlowChart transactions={transactions} month={a.month} today={a.today} currency={currency} height={216}
-            defaultRange={a.current.count > 0 && !isFuture ? 'month' : '3'} />
-        </Card>
-        <Card
-          title="支出分類"
-          id="breakdown"
-          actions={
-            <button type="button" className={styles.linkButton} onClick={() => navigate('insights')}>
-              完整分析 <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          }
-        >
-          {credits.length > 0 && (
-            <div className={home.credits}>
-              圓環只計正淨支出。下列分類淨退款已從總支出扣除
-              {credits.map((row) => (
-                <button key={row.categoryId} className={styles.linkButton}
-                  onClick={() => navigate('transactions', { month: a.month, category: row.categoryId, type: 'expense,refund' })}>
-                  {categoryById.get(row.categoryId)?.name ?? '其他'} {money(row.net)}
-                </button>
-              ))}
-            </div>
-          )}
-          {slices.length === 0 && credits.length === 0 ? (
-            <EmptyState compact icon={<Receipt size={20} />} title="本月尚無支出">
-              新增支出後，這裡會顯示各分類的金額與占比。
-            </EmptyState>
-          ) : (
-            slices.length > 0 && <SpendingDonut
-              slices={slices}
-              total={slices.reduce((sum, slice) => sum + slice.value, 0)}
-              centerLabel={credits.length ? '正淨支出' : '本月支出'}
-              currency={currency}
-              onSelect={(s) => navigate('transactions', { month: a.month, category: s.categoryIds.join(','), type: 'expense,refund' })}
-            />
-          )}
-        </Card>
-      </div>
+      <ChartBoundary>
+        <Suspense fallback={
+          <div className={home.charts} role="status">
+            <Card title="收支趨勢"><span className="sr-only">正在載入圖表</span><Skeleton height={288} /></Card>
+            <Card title="支出分類"><Skeleton height={288} /></Card>
+          </div>
+        }>
+          <OverviewCharts analytics={a} isFuture={isFuture} />
+        </Suspense>
+      </ChartBoundary>
 
       <div className={home.lower}>
         <MarginCard a={a} currency={currency} isFuture={isFuture} />
