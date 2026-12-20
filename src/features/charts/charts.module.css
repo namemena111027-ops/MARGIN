@@ -137,7 +137,9 @@
   color: var(--text-primary);
   transition: background var(--dur-fast) var(--ease-out);
 }
-.donutCenter:hover .detail { text-decoration: underline; }
+@media (any-hover: hover) {
+  .donutCenter:hover .detail { text-decoration: underline; }
+}
 .donutCenter:focus-visible { outline-offset: 2px; }
 .pointer {
   transform-origin: 100px 100px;
@@ -189,7 +191,6 @@
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.rankRow:hover,
 .rankRow[data-active='true'] {
   background: var(--surface-sunken);
 }

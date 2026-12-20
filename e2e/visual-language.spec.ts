@@ -40,6 +40,10 @@ test('@mobile 無玻璃底列、點按中心切換，降低動態下仍能逐項
   const center = ring.getByRole('button');
   await expect(center).toBeVisible();
   await expect(ring.locator('mask')).toHaveCount(0);
+  // Scrolling an arc underneath the last tap can synthesize mouseover in WebKit.
+  await ring.scrollIntoViewIfNeeded();
+  await ring.locator('[data-slice]').first().dispatchEvent('mouseover');
+  await expect(center).toContainText('本月支出');
   const initial = await center.innerText();
   const count = await ring.locator('[data-slice]').count();
   await center.tap();

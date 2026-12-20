@@ -38,11 +38,12 @@ for (const [width, height] of VIEWPORTS) {
   await page.screenshot({ path: `${OUT}/${width}x${height}-welcome.png` });
   await page.getByTestId('onboarding-demo').click();
   await page.getByTestId('demo-banner').waitFor();
-  // Dismiss the "demo loaded" toast so it does not cover content in the images.
-  for (const b of await page.getByRole('button', { name: '關閉通知' }).all()) await b.click();
+  // Let the notification expire. Clicking during its exit can race unmount.
+  await page.getByRole('button', { name: '關閉通知' }).first().waitFor({state:'hidden'});
 
   for (const name of PAGES) {
     await page.goto(`${BASE}#/${name}`);
+    await page.locator(`#main [data-route="${name}"]`).waitFor();
     await page.waitForTimeout(900); // let entrance and chart animations settle
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const file = `${width}x${height}-${name}.png`;

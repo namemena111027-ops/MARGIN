@@ -15,6 +15,8 @@ for (const theme of ['light', 'dark'] as const) {
     const report: string[] = [];
     for (const name of PAGES) {
       await page.goto(`./#/${name}`);
+      // Lazy routes may still be loading on a cold connection. Check the requested page.
+      await expect(page.locator(`#main [data-route="${name}"]`)).toBeVisible();
       await page.waitForTimeout(700);
       const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       for (const v of r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {

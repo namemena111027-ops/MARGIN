@@ -113,6 +113,11 @@ export function SpendingDonut({
     if (drawing) setPhase('done');
     setHover(key);
   }
+  // WebKit can synthesize mouseover when scrolling past the last tap.
+  // Ignore that transient preview on touch-only devices. Keep focus independent.
+  function hoverPreview(key: string | null) {
+    if (key === null || window.matchMedia('(any-hover: hover)').matches) preview(key);
+  }
   function step(delta: number) {
     if (drawing) setPhase('done');
     setHover(null);
@@ -143,8 +148,8 @@ export function SpendingDonut({
                   <path d={d} data-slice={slice.key} fill="transparent" fillRule="evenodd"
                     onPointerDown={() => setPhase('done')}
                     style={{ cursor: onSelect ? 'pointer' : undefined }}
-                    onMouseEnter={() => preview(slice.key)}
-                    onMouseLeave={() => preview(null)}
+                    onMouseEnter={() => hoverPreview(slice.key)}
+                    onMouseLeave={() => hoverPreview(null)}
                     onClick={() => onSelect?.(slice)} />
                   <g className={styles.ink} pointerEvents="none">
                     <path d={d} fill={fill} fillRule="evenodd" />
@@ -212,8 +217,8 @@ export function SpendingDonut({
                   type="button"
                   className={styles.rankRow}
                   data-active={current === s.key}
-                  onMouseEnter={() => preview(s.key)}
-                  onMouseLeave={() => preview(null)}
+                  onMouseEnter={() => hoverPreview(s.key)}
+                  onMouseLeave={() => hoverPreview(null)}
                   onFocus={() => preview(s.key)}
                   onBlur={() => preview(null)}
                   onClick={() => onSelect(s)}

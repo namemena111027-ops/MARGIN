@@ -81,7 +81,7 @@ export function AppShell() {
         <main id="main" tabIndex={-1} className={styles.content} style={{ outline: 'none' }}>
           <Banners />
           <Suspense fallback={<PageFallback />}>
-            <div key={route.name} className={styles.page} data-direction={routeDirection(route.name)}>
+            <div key={route.name} className={styles.page} data-route={route.name} data-direction={routeDirection(route.name)}>
               <Page />
             </div>
           </Suspense>

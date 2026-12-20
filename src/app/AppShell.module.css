@@ -48,8 +48,8 @@
 .page[data-direction="1"] { --entry-x: min(4vw, 28px); }
 .page[data-direction="-1"] { --entry-x: max(-4vw, -28px); }
 @keyframes arrive {
-  from { opacity: .38; transform: translateX(var(--entry-x)); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateX(var(--entry-x)); }
+  to { transform: none; }
 }
 
 @media (max-width: 1279px) {
