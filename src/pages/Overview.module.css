@@ -52,6 +52,7 @@
   font-variant-numeric: tabular-nums;
 }
 .summary > .stat {
+  --r: clamp(28px, 3vw, 36px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -62,6 +63,14 @@
   color: var(--paper-ink);
   min-height: 174px;
   justify-content: center;
+}
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) {
+  .summary > .stat { border-radius: 0; }
+  .summary > .stat:focus-visible {
+    outline-offset: -6px;
+    border-radius: var(--r);
+    outline-color: var(--paper-ink);
+  }
 }
 .summary > .stat::before {
   content: '';

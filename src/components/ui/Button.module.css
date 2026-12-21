@@ -20,15 +20,15 @@
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out),
-    border-radius var(--dur-fast) var(--ease-out),
-    transform var(--dur-medium) var(--ease-focus);
+    border-radius var(--dur-medium) var(--ease-out),
+    transform var(--dur-medium) var(--ease-release);
 }
 
 .button:active:not(:disabled) {
   transform: scale(var(--press-scale));
   border-radius: calc(var(--control-corner) * .88);
   transition-timing-function: var(--ease-in-out);
-  transition-duration: 85ms;
+  transition-duration: var(--dur-press);
 }
 
 .button:disabled {
@@ -134,8 +134,8 @@
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
-    border-radius var(--dur-fast) var(--ease-out),
-    transform var(--dur-medium) var(--ease-focus);
+    border-radius var(--dur-medium) var(--ease-out),
+    transform var(--dur-medium) var(--ease-release);
   -webkit-tap-highlight-color: transparent;
 }
 .iconButton:hover:not(:disabled) {
@@ -143,6 +143,7 @@
   color: var(--text-primary);
 }
 .iconButton:active:not(:disabled) {
+  transition: transform var(--dur-press) var(--ease-in-out);
   transform: scale(var(--press-scale));
 }
 .iconButton.sm {

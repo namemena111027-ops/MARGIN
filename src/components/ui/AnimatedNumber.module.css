@@ -1,9 +1,9 @@
 .amount {
-  display: inline-block;
   font-variant-numeric: tabular-nums;
-  animation: settle var(--dur-normal) var(--ease-data);
 }
-@keyframes settle {
-  from { transform: translateY(.09em); opacity: .68; }
-  to { transform: none; opacity: 1; }
+.slot {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: baseline;
 }
+.slot > span { display: inline-block; }

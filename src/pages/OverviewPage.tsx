@@ -1,6 +1,6 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, ChevronRight, PenLine, Minus, PiggyBank, Plus, Receipt, Target, Wallet } from 'lucide-react';
 import { Component, lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { prefersReducedMotion } from '../hooks/motion';
+import { durationMs, prefersReducedMotion } from '../hooks/motion';
 import { navigate } from '../app/router';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 import { Button } from '../components/ui/Button';
@@ -86,7 +86,7 @@ function Kpi({
   onClick: () => void;
 }) {
   return (
-    <button type="button" className={home.stat} data-testid={testId} aria-haspopup="dialog" onClick={onClick}>
+    <button type="button" className={home.stat} data-landscape={testId === 'kpi-net' ? '' : undefined} data-testid={testId} aria-haspopup="dialog" onClick={onClick}>
       <span className={styles.kpiLabel}>
         <span className={styles.kpiIcon} style={{ background: `color-mix(in srgb, ${iconTone} 14%, transparent)`, color: iconTone }} aria-hidden="true">
           {icon}
@@ -138,8 +138,9 @@ export default function OverviewPage() {
     if (!group?.animate || before === undefined || prefersReducedMotion()) return;
     const travel = before - group.getBoundingClientRect().top;
     if (!travel) return;
+    const style = getComputedStyle(group);
     const shift = group.animate([{ transform: `translateY(${travel}px)` }, { transform: 'none' }],
-      { duration: 280, easing: getComputedStyle(group).getPropertyValue('--ease-shift').trim() });
+      { duration: durationMs(style, '--dur-panel'), easing: style.getPropertyValue('--ease-shift').trim() });
     return () => shift.cancel();
   }, [quick]);
 
@@ -159,13 +160,11 @@ export default function OverviewPage() {
     const end = glyph.getBoundingClientRect();
     if (!end.width || Math.abs(start.top - end.top) > innerHeight / 2) return;
     const tokens = getComputedStyle(glyph);
-    // CSS minifiers can emit .32s for 320ms. WAAPI always expects ms.
-    const time = tokens.getPropertyValue('--dur-slow').trim();
     const flight = glyph.animate([
       { transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})` },
       { transform: 'none' },
     ], {
-      duration: parseFloat(time) * (time.endsWith('ms') ? 1 : 1000),
+      duration: durationMs(tokens, '--dur-slow'),
       easing: tokens.getPropertyValue('--ease-travel').trim(),
     });
     return () => flight.cancel();

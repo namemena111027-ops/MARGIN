@@ -403,7 +403,7 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
             </EmptyState>
           </div>
         ) : isMobile ? (
-          <MobileGroupedList rows={rows} categoryById={categoryById} accountById={accountById} currency={currency} dateFormat={dateFormat} />
+          <MobileGroupedList onDelete={setPendingDelete} rows={rows} categoryById={categoryById} accountById={accountById} currency={currency} dateFormat={dateFormat} />
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table} data-testid="tx-table">
@@ -545,6 +545,7 @@ function TransactionsView({ params }: { params: URLSearchParams }) {
 }
 
 function MobileGroupedList({
+  onDelete,
   rows,
   categoryById,
   accountById,
@@ -552,6 +553,7 @@ function MobileGroupedList({
   dateFormat,
 }: {
   rows: Transaction[];
+  onDelete: (t: Transaction) => void;
   categoryById: ReturnType<typeof useLookups>['categoryById'];
   accountById: ReturnType<typeof useLookups>['accountById'];
   currency: ReturnType<typeof useSettings>['currency'];
@@ -566,7 +568,7 @@ function MobileGroupedList({
   return (
     <div>
       {groups.map((g) => (
-        <section key={g.date} aria-label={formatDate(g.date, dateFormat)}>
+        <section key={g.items[0]!.id} aria-label={formatDate(g.date, dateFormat)}>
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 16px', fontSize: 12, color: 'var(--text-secondary)', background: 'var(--surface-2)', borderTop: '1px solid var(--border)' }}>
             <span>
               {formatDate(g.date, dateFormat)} {weekdayLabel(g.date)}
@@ -574,6 +576,7 @@ function MobileGroupedList({
           </div>
           <TransactionList
             transactions={g.items}
+            onDelete={onDelete}
             categoryById={categoryById}
             accountById={accountById}
             currency={currency}

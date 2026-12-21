@@ -187,3 +187,36 @@ table {
 @media (forced-colors: active) {
   [aria-current=page], [aria-checked=true], [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
+
+/* Landscape silhouettes. Each corner is two mirrored cubics with horizontal
+   or vertical end handles. At the straight joins the curvature goes to zero.
+   m = 2^(-1/2.352536); fit the remaining handle to the C outline. */
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) {
+  [data-landscape], [data-landscape-frame]::before, [data-landscape-frame]::after {
+    --a: calc(.13936 * var(--r));
+    --b: calc(.48960 * var(--r));
+    --m: calc(.74480 * var(--r));
+    --d: calc(var(--r) - var(--m));
+    --h: calc(var(--m) - var(--a));
+    --na: calc(-1 * var(--a));
+    --nb: calc(-1 * var(--b));
+    --nm: calc(-1 * var(--m));
+    --nd: calc(-1 * var(--d));
+    --nh: calc(-1 * var(--h));
+    --landscape-path: shape(from var(--r) 0,
+      hline to calc(100% - var(--r)),
+      curve by var(--m) var(--d) with var(--a) 0 / var(--b) 0,
+      smooth by var(--d) var(--m) with var(--d) var(--h),
+      vline to calc(100% - var(--r)),
+      curve by var(--nd) var(--m) with 0 var(--a) / 0 var(--b),
+      smooth by var(--nm) var(--d) with var(--nh) var(--d),
+      hline to var(--r),
+      curve by var(--nm) var(--nd) with var(--na) 0 / var(--nb) 0,
+      smooth by var(--nd) var(--nm) with var(--nd) var(--nh),
+      vline to var(--r),
+      curve by var(--d) var(--nm) with 0 var(--na) / 0 var(--nb),
+      smooth by var(--m) var(--nd) with var(--h) var(--nd), close);
+    clip-path: var(--landscape-path);
+    border-radius: 0;
+  }
+}

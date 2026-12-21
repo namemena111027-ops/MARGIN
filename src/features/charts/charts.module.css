@@ -138,15 +138,9 @@
   transition: background var(--dur-fast) var(--ease-out);
 }
 @media (any-hover: hover) {
-  .donutCenter:hover .detail { text-decoration: underline; }
+  .donutCenter:hover .donutCenterLabel { text-decoration: underline; }
 }
 .donutCenter:focus-visible { outline-offset: 2px; }
-.pointer {
-  transform-origin: 100px 100px;
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out), rotate var(--dur-slow) var(--ease-shift);
-}
-.pointer[data-visible=true] { opacity: 1; }
 .readout {
   display: grid;
   justify-items: center;
@@ -226,7 +220,7 @@
   height: 100%;
   border-radius: 2px;
   transform-origin: left;
-  transition: transform var(--dur-slow) var(--ease-out);
+  transition: transform var(--dur-chart) var(--ease-data);
 }
 
 .note {
@@ -238,26 +232,20 @@
 /* A single entrance when the ring comes into view, even on a long page. */
 .trace { animation: trace var(--dur-trace) var(--ease-data) forwards; }
 @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.ink {
-  transform-origin: 100px 100px;
-  transition: transform var(--dur-slow) var(--ease-focus);
-}
-[data-ring-part][data-active=true] .ink { transform: scale(1.05); }
-.donutBox[data-hover=true] [data-ring-part][data-active=false] .ink { transform: scale(.966); }
-.mark { transition: transform var(--dur-medium) var(--ease-focus); }
-.rankRow[data-active=true] .mark { transform: scale(1.24); }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.donutBox [data-slice] { transition: opacity var(--dur-fast) var(--ease-out); }
+.donutBox[data-hover=true] [data-active=false] { opacity: .46; }
+.rankRow[data-active=true] .rankName { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes settle { from { opacity: .4; transform: translateY(4px) scale(.91); } }
-.detail { display: flex; align-items: center; color: var(--accent-text); font-size: clamp(10px, 6.6cqi, 13px); }
 @media (forced-colors: active) {
   .keyLine, .keyRect {
     forced-color-adjust: none;
     background-color: CanvasText !important;
   }
   .keyRect[data-key=e] { background-image: repeating-linear-gradient(135deg, transparent 0 3px, Canvas 3px 4.5px); }
-  .pointer path, .ink path, .ink circle[fill] { fill: CanvasText; }
-  .ink svg { stroke: Canvas; }
-  .ink svg path { fill: none; }
-  .mark { stroke: CanvasText; }
+  .donutBox path { forced-color-adjust: none; fill: CanvasText; stroke: Canvas; }
+  .donutBox circle { stroke: CanvasText; }
+  .dot { background: CanvasText !important; }
   .rankBarFill { background: CanvasText !important; }
 }
 .donutCenterLabel { max-width: 50cqi; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

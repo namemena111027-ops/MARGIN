@@ -59,7 +59,7 @@ export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id:
 
   return (
     <div>
-      <form className={s.entry} id="quick-expense" onSubmit={submit} aria-label="快速記帳">
+      <form className={s.entry} data-landscape-frame="" id="quick-expense" onSubmit={submit} aria-label="快速記帳">
         <div className={s.writer}>
           <div className={s.kicker}><PenLine size={16} aria-hidden="true" /> 快速記帳 <span>今天 · {formatDate(today, dateFormat)}</span></div>
           <h2><label htmlFor="expense-line">{first ? '今天花了什麼？' : '再記一筆支出'}</label></h2>
@@ -90,7 +90,7 @@ export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id:
             })}>更多選項</Button>
           </div>
         </div>
-        <div className={s.review}>
+        <div className={s.review} data-landscape="">
           <div className={s.preview} role="status" aria-atomic="true">
             <span>支出預覽 · {currency}</span>
             <strong key={String(result.ok)}>{result.ok ? formatMoney(-result.value.amount, currency) : '—'}</strong>

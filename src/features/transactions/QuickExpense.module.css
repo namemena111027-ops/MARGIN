@@ -3,14 +3,41 @@
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.42fr) minmax(290px, 1fr);
+  --frame: 1px;
+  --inset: calc(var(--space-2) + var(--frame));
+  --outer: clamp(30px, 4vw, 40px);
   padding: var(--space-2);
-  border-radius: var(--dialog-corner);
+  border-radius: var(--outer);
   corner-shape: var(--corner-c);
-  border: 1px solid var(--border);
+  border: var(--frame) solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow-1);
   animation: unfold var(--dur-slow) var(--ease-travel);
   transform-origin: top center;
+}
+
+@supports (clip-path: shape(from 0 0, line to 1px 1px, close)) {
+  .entry {
+    background: transparent;
+    border: none;
+    padding: var(--inset);
+    box-shadow: none;
+  }
+  .entry::before, .entry::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    --r: var(--outer);
+    inset: 0;
+    background: var(--border);
+  }
+  .entry::after {
+    --r: calc(var(--outer) - var(--frame) * 1.148);
+    inset: var(--frame);
+    background: var(--surface);
+  }
+  .entry .review { border-radius: 0; }
 }
 
 .writer, .review {
@@ -74,7 +101,9 @@
 .pickers select { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
 .pickers button { margin-left: auto; }
 .review {
-  border-radius: calc(var(--dialog-corner) - var(--space-2));
+  /* Equal offset along the axes and at the 45° bisector of C. */
+  --r: calc(var(--outer) - 1.148 * var(--inset));
+  border-radius: calc(var(--outer) - var(--inset));
   corner-shape: var(--corner-c);
   display: flex;
   flex-direction: column;

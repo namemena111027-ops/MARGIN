@@ -6,12 +6,13 @@
   display: grid;
   place-items: center;
   padding: var(--space-6);
-  animation: margin-fade-in var(--dur-medium) var(--ease-out);
+  transition: background-color var(--dur-medium) var(--ease-out);
   overflow-y: auto;
 }
 
 .backdrop.closing {
-  animation: backdrop-out var(--dur-normal) var(--ease-in) forwards;
+  background-color: transparent;
+  transition: background-color var(--dur-normal) var(--ease-in);
   pointer-events: none;
 }
 
@@ -28,12 +29,16 @@
   border-radius: var(--dialog-corner);
   box-shadow: var(--shadow-3);
   border: 1px solid var(--border);
-  animation: dialog-in var(--dur-medium) var(--ease-out);
+  --origin: translate(var(--from-x, 0px), var(--from-y, 10px)) scale(.96);
+  transition: transform var(--dur-panel) var(--ease-travel), opacity var(--dur-normal) var(--ease-out);
   transform-origin: center;
 }
 
 .closing .dialog {
-  animation: dialog-out var(--dur-normal) var(--ease-in) forwards;
+  transform: var(--origin);
+  opacity: 0;
+  transition-duration: var(--dur-normal);
+  transition-timing-function: var(--ease-in);
 }
 
 .sm {
@@ -93,43 +98,10 @@
   margin-right: auto;
 }
 
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translate(var(--from-x, 0px), var(--from-y, 10px)) scale(.956);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes dialog-out {
-  to {
-    opacity: 0;
-    transform: translate(var(--from-x, 0px), var(--from-y, 8px)) scale(.978);
-  }
-}
-
-@keyframes backdrop-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes sheet-out {
-  to {
-    transform: translateY(100%);
-  }
+/* Transitions reverse from the current presentation on an interrupted close. */
+@starting-style {
+  .backdrop { background-color: transparent; }
+  .dialog { opacity: 0; transform: var(--origin); }
 }
 
 @media (max-width: 767px) {
@@ -145,10 +117,10 @@
     max-height: 92dvh;
     border-radius: var(--dialog-corner) var(--dialog-corner) 0 0;
     border-bottom: 0;
-    animation: sheet-in var(--dur-slow) var(--ease-travel);
+    --origin: translateY(100%);
   }
   .closing .dialog {
-    animation: sheet-out var(--dur-medium) var(--ease-in) forwards;
+    transition-duration: var(--dur-medium);
   }
   .header {
     padding: var(--space-4) var(--space-4) var(--space-2);

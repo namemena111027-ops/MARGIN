@@ -1,3 +1,4 @@
+import { SwipeRow } from './SwipeRow';
 import { ArrowLeftRight } from 'lucide-react';
 import { Amount, CategoryIcon } from '../../components/ui/misc';
 import { formatShortDate } from '../../domain/dates';
@@ -35,6 +36,7 @@ export function TransactionList({
   currency,
   dateFormat,
   ariaLabel,
+  onDelete,
 }: {
   transactions: readonly Transaction[];
   categoryById: Map<string, Category>;
@@ -42,17 +44,14 @@ export function TransactionList({
   currency: CurrencyCode;
   dateFormat: DateFormat;
   ariaLabel: string;
+  onDelete?: (t: Transaction) => void;
 }) {
   return (
     <ul className={styles.list} aria-label={ariaLabel}>
       {transactions.map((t) => (
-        <li key={t.id}>
-          <button
-            type="button"
-            className={styles.row}
-            onClick={() => ui.openTransactionForm({ mode: 'edit', id: t.id })}
-            data-testid="transaction-row"
-          >
+        <SwipeRow key={t.id} title={t.title}
+          onEdit={() => ui.openTransactionForm({ mode: 'edit', id: t.id })}
+          onDelete={onDelete ? () => onDelete(t) : undefined}>
             <TransactionGlyph t={t} categoryById={categoryById} />
             <span className={styles.main}>
               <span className={styles.title}>
@@ -65,8 +64,7 @@ export function TransactionList({
               <Amount amount={t.amount} type={t.type} currency={currency} />
               <span className={styles.date}>{formatShortDate(t.date, dateFormat)}</span>
             </span>
-          </button>
-        </li>
+        </SwipeRow>
       ))}
     </ul>
   );

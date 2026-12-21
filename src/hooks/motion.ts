@@ -52,3 +52,9 @@ export function useMediaQuery(query: string): boolean {
     () => false,
   );
 }
+
+/** Read the minified CSS time in the units used by Web Animations. */
+export function durationMs(style: CSSStyleDeclaration, token: string) {
+  const value = style.getPropertyValue(token).trim();
+  return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+}

@@ -29,3 +29,47 @@ test('@mobile 手機：底部導覽、更多選單、新增交易、無水平捲
     expect(o, `${name} horizontal overflow`).toBeLessThanOrEqual(0);
   }
 });
+
+test('@mobile 左滑只露出刪除，右滑收回，取消確認後仍能編輯', async ({ page }) => {
+  await demoApp(page);
+  await page.getByRole('navigation', { name: /手機/ }).getByRole('link', { name: '交易' }).click();
+  await expect(page.getByTestId("tx-count")).toBeVisible();
+  const row = page.getByTestId('transaction-row').first();
+  await row.scrollIntoViewIfNeeded();
+  const label = await row.innerText();
+  const button = row.locator('..').getByRole('button', {name:/刪除/});
+  const client = await page.context().newCDPSession(page);
+  async function swipe(start: number, dx: number) {
+    const box = (await row.boundingBox())!;
+    const y = Math.round(box.y + box.height / 2);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:start,y}]});
+    for (let i=1;i<=6;i++) {
+      await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start + dx*i/6,y}]});
+    }
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  await swipe(250,-120);
+  await expect(button).toBeEnabled();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await swipe(90,120);
+  await expect(button).toHaveCount(0);
+  await swipe(250,-120);
+  await button.tap();
+  const confirm = dialog(page,/刪除這筆交易/);
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button',{name:'取消'}).tap();
+  await expect(confirm).toBeHidden();
+  expect(await row.innerText()).toEqual(label);
+  await row.tap();
+  await expect(dialog(page,/編輯/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[role=dialog]")).toHaveCount(0);
+  await swipe(250,-120);
+  // Also wait beyond the fling so the browser can synthesize compatibility events.
+  await page.waitForTimeout(1100);
+  await button.tap();
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole("button",{name:"刪除",exact:true}).tap();
+  await expect(confirm).toBeHidden();
+  await expect(row).not.toHaveText(label,{useInnerText:true});
+});
