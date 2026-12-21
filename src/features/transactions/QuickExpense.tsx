@@ -12,9 +12,10 @@ import { addTransaction, loadDemoData } from '../../store/actions';
 import { useAppData } from '../../store/store';
 import { toast, ui, useUI } from '../../store/ui';
 import { useLookups, useSettings } from '../shared/hooks';
+import { EntryShortcuts } from './EntryShortcuts';
 import s from './QuickExpense.module.css';
 
-export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id: string, origin?: DOMRect) => void }) {
+export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id: string, origin?: DOMRect, noticeId?: number) => void }) {
   const { categories, accounts, categoryById } = useLookups();
   const transactions = useAppData((d) => d.transactions);
   const { currency, dateFormat } = useSettings();
@@ -40,8 +41,8 @@ export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id:
     event.preventDefault();
     if (submitted.current) return;
     if (!result.ok) {
-      setError(!amountText ? '請用空格分開名稱和金額，例如「咖啡 65」。' : Object.values(result.errors)[0] ?? '請檢查輸入內容');
-      input.current?.focus();
+      setError(!amountText ? '請點選金額，或用空格分開名稱和金額，例如「咖啡 65」。' : Object.values(result.errors)[0] ?? '請檢查輸入內容');
+      if (amountText || !window.matchMedia('(pointer: coarse)').matches) input.current?.focus();
       return;
     }
     submitted.current = true;
@@ -53,17 +54,26 @@ export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id:
       return;
     }
     ui.setMonth(monthOf(today));
-    onSaved(r.id!, origin);
-    toast.success(`已記下「${title}」 · ${category?.name} ${formatMoney(-result.value.amount, currency)}`);
+    const noticeId = toast.success(`已記下「${title}」 · ${category?.name} ${formatMoney(-result.value.amount, currency)}`);
+    onSaved(r.id!, origin, noticeId);
   }
 
   return (
     <div>
-      <form className={s.entry} data-landscape-frame="" id="quick-expense" onSubmit={submit} aria-label="快速記帳">
+      <form className={s.entry} data-landscape-frame="" id="quick-expense" tabIndex={-1} onSubmit={submit} aria-label="快速記帳">
         <div className={s.writer}>
           <div className={s.kicker}><PenLine size={16} aria-hidden="true" /> 快速記帳 <span>今天 · {formatDate(today, dateFormat)}</span></div>
           <h2><label htmlFor="expense-line">{first ? '今天花了什麼？' : '再記一筆支出'}</label></h2>
-          <p id="line-tip">輸入名稱和金額，用空格隔開。分類可以自己改。</p>
+          <p id="line-tip">點選項目和金額，或直接輸入「咖啡 65」。</p>
+          <EntryShortcuts kind="expense" title={title} amountText={amountText} onChoose={choice => {
+            setLine(choice.amountText ? choice.title + ' ' + choice.amountText : choice.title);
+            if (choice.categoryId) setManual(choice.accountId ? choice.categoryId : '');
+            if (choice.accountId) setChosen(choice.accountId);
+            setError('');
+            if (choice.amountText) requestAnimationFrame(() => {
+              input.current?.form?.querySelector('button[type=submit]')?.scrollIntoView({ block: 'nearest' });
+            });
+          }} />
           <input ref={input} id="expense-line" value={line} autoComplete="off" maxLength={110}
             onChange={(e) => { setLine(e.target.value); setError(''); }}
             placeholder="例如　咖啡 65" aria-describedby={error ? 'line-error' : 'line-tip'} aria-invalid={!!error}
@@ -73,7 +83,10 @@ export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id:
             <label>
               {category && <span ref={glyph} key={category.id}><CategoryIcon icon={category.icon} colorSlot={category.colorSlot} size={26} soft /></span>}
               <span>{category?.name ?? '選擇分類'}</span><ChevronDown size={15} aria-hidden="true" />
-              <select aria-label="支出分類" value={categoryId} onChange={(e) => { setManual(e.target.value); setError(''); }}>
+              <select aria-label="支出分類" value={categoryId} onChange={(e) => { setManual(e.target.value);
+                const name = categoryById.get(e.target.value)?.name;
+                if (!line.trim() && name && !splitExpense(name).amountText) setLine(name);
+                setError(''); }}>
                 {manual && <option value="">恢復自動建議</option>}
                 {categories.filter((c) => c.kind === 'expense').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
@@ -93,7 +106,7 @@ export function QuickExpense({ first, onSaved }: { first: boolean; onSaved: (id:
         <div className={s.review} data-landscape="">
           <div className={s.preview} role="status" aria-atomic="true">
             <span>支出預覽 · {currency}</span>
-            <strong key={String(result.ok)}>{result.ok ? formatMoney(-result.value.amount, currency) : '—'}</strong>
+            <strong key={result.ok ? result.value.amount : 'empty'}>{result.ok ? formatMoney(-result.value.amount, currency) : '—'}</strong>
             <p key={categoryId}>{title ? `${category?.name ?? '選擇分類'} · ${title}` : '尚未記帳'}</p>
           </div>
           <Button type="submit" variant="primary" disabled={!line.trim()}>記下支出 <ArrowRight size={17} aria-hidden="true" /></Button>

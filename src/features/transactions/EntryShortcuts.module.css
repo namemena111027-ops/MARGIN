@@ -1,0 +1,97 @@
+.shortcuts {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+  margin-bottom: 6px;
+}
+.grid, .prices, .pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.prices {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  animation: reveal var(--dur-medium) var(--ease-travel);
+}
+.grid button, .prices button, .pad button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--control-corner);
+  corner-shape: var(--corner-c);
+  font-size: 15px;
+  font-weight: 550;
+  min-height: 44px;
+  padding: 4px;
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-normal) var(--ease-release);
+}
+.grid span, .grid small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.grid svg { color: var(--accent-text); flex-shrink: 0; }
+.grid .repeat { flex-direction: column; gap: 0; padding-block: 6px; line-height: 1.35; }
+.grid .repeat:only-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+}
+.repeat:only-child b { order: 1; margin-left: auto; flex: none; }
+.repeat b { font-variant-numeric: tabular-nums; color: var(--accent-text); overflow-wrap: anywhere; max-width: 100%; }
+.repeat small { color: var(--text-secondary); font-size: 12px; }
+.prices button {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 1px;
+}
+.prices button:last-child { color: var(--accent-text); }
+@media (hover:hover) {
+  :is(.grid, .prices, .pad) button:hover { background: var(--accent-soft); border-color: var(--accent); }
+}
+.grid button[aria-pressed=true], .prices button[aria-pressed=true] {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.grid button[aria-pressed=true] { text-decoration: none; }
+.grid button[aria-pressed=true] svg { color: inherit; animation: reveal var(--dur-normal) var(--ease-release); }
+:is(.grid, .prices, .pad) button:active { transform: scale(.965); transition-duration: 85ms; }
+.pad button { min-height: 54px; font-size: 21px; }
+.readout { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.warning { color: var(--danger); margin-bottom: var(--space-2); }
+.readout output {
+  font: 600 clamp(21px, 5vw, 28px)/1.2 var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+@keyframes reveal { from { opacity: .35; transform: translateY(-5px); } }
+@media (max-width: 540px) {
+  .grid, .prices { gap: 5px; }
+  .prices button { font-size: clamp(12px, 3.45vw, 15px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prices, .grid button[aria-pressed=true] svg { animation: none; }
+  :is(.grid, .prices, .pad) button:active { transform: none; }
+}

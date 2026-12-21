@@ -93,3 +93,15 @@ node scripts/verify-pages.mjs https://namemena111027-ops.github.io/MARGIN/ test-
 | 版面 | 六頁七尺寸 42 組，未偵測水平溢出及瀏覽器錯誤 | PASS |
 | 升級 | 台北 12/19 合成帳本，277 筆含所有欄位與淨額對照 | PASS |
 | 偏好 | Chromium 模擬提高對比、減少透明度、強制色彩，導航模糊關閉且選取語意存在 | PASS |
+
+## 2026-12-21 · 點選記帳
+
+執行 `npm run check`，建置後以 `npx playwright test tap-entry` 重跑下列情境。固定測試日為 2026-12-14，使用獨立的瀏覽器空間。
+
+| 情境 | 驗收條件 | 本機 Chromium |
+|---|---|---|
+| 一筆與再記 | 觸控選取咖啡與面額，未確認時零筆。連記兩筆後重新載入，合計 130，按鈕不被前筆通知擋住 | PASS |
+| 375 × 667 自訂 | 取消保留 120，改成捷運不沿用午餐的金額，獎金 1500 存為收入 | PASS |
+| 範例與鍵盤 | 範例帳本不顯示最近記過，Esc 返回，數字盤 axe WCAG 2 A/AA 無 serious 或 critical | PASS |
+| 美元 | 無新台幣面額按鍵。2.501 阻擋套用，修正為 2.50 後存成 250 個最小單位 | PASS |
+| 實機 | iOS 原生鍵盤、VoiceOver 及實機觸感 | NOT TESTED |

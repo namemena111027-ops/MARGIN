@@ -65,13 +65,13 @@
   font-weight: 400;
 }
 
-.writer h2 { font-size: clamp(23px,2.3vw,34px); margin: 28px 0 6px; letter-spacing: -.03em; }
-.writer p { color: var(--text-secondary); line-height: 1.7; }
+.writer h2 { font-size: clamp(23px,2.3vw,34px); margin: 16px 0 4px; letter-spacing: -.03em; }
+.writer p { margin-bottom: var(--space-3); font-size: var(--fs-small); color: var(--text-secondary); line-height: 1.7; }
 .writer p[role=alert] { color: var(--danger); padding-top: 8px; }
 .writer input {
-  margin-top: var(--space-5);
+  margin-top: var(--space-3);
   width: 100%;
-  min-height: 64px;
+  min-height: 52px;
   border: 0;
   border-radius: 0;
   border-bottom: 2px solid var(--border-strong);
@@ -83,7 +83,7 @@
 .writer input::placeholder { color: var(--text-tertiary); font-weight: 400; }
 .writer input:focus { border-color: var(--accent); }
 .writer input[aria-invalid=true] { border-color: var(--danger); }
-.pickers { flex-wrap: wrap; margin-top: var(--space-5); }
+.pickers { flex-wrap: wrap; margin-top: var(--space-3); }
 .pickers label {
   position: relative;
   padding: 0 10px;
@@ -152,14 +152,14 @@
   .entry { grid-template-columns: 100%; }
   .review { padding: 24px; gap: 18px; }
   .review::before { background-size: 100% auto; background-position: center 75%; }
-  .writer h2 { margin-top: 18px; }
+  .writer h2 { margin-top: 10px; }
 }
 @media (max-width: 540px) {
   .writer { padding: 16px 10px; }
-  .writer input { min-height: 52px; margin-top: 10px; }
+  .writer input { min-height: 44px; margin-top: 4px; }
   .pickers { margin-top: 14px; gap: 5px; }
   .pickers label, .pickers button { font-size: 13px; padding-inline: 7px; gap: 4px; }
-  .review { padding: 18px 16px; gap: 16px; }
+  .review { padding: 14px 16px; gap: 10px; }
   .review::before { background-position: center bottom; }
   .alternatives { margin-top: 6px; }
 }

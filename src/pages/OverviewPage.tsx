@@ -19,7 +19,7 @@ import { useLookups, useMonthAnalytics, useSettings } from '../features/shared/h
 import { TransactionGlyph, TransactionList } from '../features/transactions/TransactionList';
 import { QuickExpense } from '../features/transactions/QuickExpense';
 import { useAppData } from '../store/store';
-import { ui } from '../store/ui';
+import { toast, ui } from '../store/ui';
 import { sortTransactions } from '../domain/query';
 import styles from './pages.module.css';
 import { MetricSheet, type Metric } from './MetricSheet';
@@ -127,7 +127,12 @@ export default function OverviewPage() {
   // Measure the actual displacement once, including an interrupted movement.
   const reports = useRef<HTMLDivElement>(null);
   const previousTop = useRef<number | undefined>(undefined);
+  const receiptNotice = useRef<number | undefined>(undefined);
   function changeQuick(next: boolean) {
+    if (next && receiptNotice.current !== undefined) {
+      toast.dismiss(receiptNotice.current);
+      receiptNotice.current = undefined;
+    }
     previousTop.current = reports.current?.getBoundingClientRect().top;
     setQuick(next);
   }
@@ -170,7 +175,8 @@ export default function OverviewPage() {
     return () => flight.cancel();
   }, [savedId]);
 
-  function onSaved(id: string, origin?: DOMRect) {
+  function onSaved(id: string, origin?: DOMRect, noticeId?: number) {
+    receiptNotice.current = noticeId;
     source.current = origin;
     changeQuick(false);
     setSavedId(id);
@@ -235,7 +241,12 @@ export default function OverviewPage() {
           </button>
           <button className={home.balance} type="button" aria-expanded={quick} onClick={() => {
             changeQuick(!quick);
-            if (!quick) requestAnimationFrame(() => document.getElementById('expense-line')?.focus());
+            if (!quick) requestAnimationFrame(() => {
+              const touch = window.matchMedia('(pointer: coarse)').matches;
+              const target = document.getElementById(touch ? 'quick-expense' : 'expense-line');
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({ block: 'nearest' });
+            });
           }}><PenLine size={14} aria-hidden="true" />{quick ? '收起記帳' : '快速記帳'}</button>
           <span>{a.comparison.partial ? `截至 ${formatDate(a.today, dateFormat)}` : monthLabel} · {prev ? `相較${label}` : '上期資料不足'}
           {a.futureCount > 0 && ` · 總額含 ${a.futureCount} 筆未來交易，比較僅計至區間末日`}

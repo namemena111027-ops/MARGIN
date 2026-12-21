@@ -1,0 +1,110 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { collectConsoleErrors, demoApp, dialog, freshApp, moneyOf } from './helpers';
+
+const button = (scope: Page | Locator, name: string) => scope.getByRole('button', { name, exact: true });
+const ledger = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('margin.data')!).transactions);
+
+test('@mobile 點選咖啡、確認與再記一筆，完全不用鍵盤', async ({ page }) => {
+  const issues = collectConsoleErrors(page);
+  await freshApp(page);
+  await page.getByTestId('onboarding-start').tap();
+  const q = page.locator('#quick-expense');
+  await button(q, '咖啡').tap();
+  await button(q, '$65').tap();
+  await expect(q.locator('#expense-line')).toHaveValue('咖啡 65');
+  await expect(q.getByLabel('支出分類')).toHaveValue('cat_food');
+  expect(await ledger(page)).toEqual([]);
+  await button(q, '記下支出').tap();
+  await expect(page.locator('#expense-receipt')).toContainText('餐飲本月淨支出 $65');
+  expect(await moneyOf(page, 'kpi-expense')).toBe(65);
+  await button(page, '快速記帳').tap();
+  await q.getByRole('button', { name: /^再記 咖啡 \$65/ }).tap();
+  await expect(q.locator('#expense-line')).not.toBeFocused();
+  await expect(page.getByText(/已記下「咖啡」/)).toHaveCount(0);
+  expect(await ledger(page)).toHaveLength(1);
+  const confirm = button(q, '記下支出');
+  await expect.poll(() => confirm.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+  await confirm.tap();
+  await expect(page.locator('#expense-receipt')).toContainText('餐飲本月淨支出 $130');
+  await page.reload();
+  expect(await moneyOf(page, 'kpi-expense')).toBe(130);
+  expect(await ledger(page)).toHaveLength(2);
+  expect(issues).toEqual([]);
+});
+
+test('@mobile 點選自訂金額，取消、修正及收入記帳，保留原表單', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await freshApp(page);
+  await page.getByTestId('onboarding-start').tap();
+  await button(page, '新增交易').first().tap();
+  const d = dialog(page, '新增交易');
+  await expect(d.getByLabel('名稱')).not.toBeFocused();
+  await button(d, '午餐').tap();
+  await button(d, '$120').tap();
+  await button(d, '自訂').tap();
+  const pad = dialog(page, '自訂金額');
+  await expect(button(pad, '套用金額')).toBeDisabled();
+  await button(pad, '8').tap();
+  await button(pad, '取消').tap();
+  await expect(d.getByLabel('金額')).toHaveValue('120');
+  await button(d, '捷運').tap();
+  await expect(d.getByLabel('金額')).toHaveValue('');
+  await expect(d.getByLabel('分類')).toHaveValue('cat_transport');
+  await d.getByRole('radio', { name: '收入' }).tap();
+  await button(d, '獎金').tap();
+  await button(d, '點選金額').tap();
+  for (const k of ['5', '清除', '1', '3', '退一位', '5', '00']) await button(pad, k).tap();
+  await expect(pad.locator('output')).toHaveText('$1500');
+  await button(pad, '套用金額').tap();
+  await expect(d.getByLabel('金額')).toHaveValue('1500');
+  expect(await ledger(page)).toEqual([]);
+  await button(d, '新增').tap();
+  await expect(d).toBeHidden();
+  expect(await moneyOf(page, 'kpi-income')).toBe(1500);
+  expect(await ledger(page)).toMatchObject([{ title: '獎金', categoryId: 'cat_bonus', type: 'income', amount: 1500 }]);
+});
+
+test('點選金額不混入範例，鍵盤可以關閉數字盤，檢查可及性', async ({ page }) => {
+  await demoApp(page);
+  await button(page, '快速記帳').click();
+  const q = page.locator('#quick-expense');
+  await expect(q.getByText('最近記過')).toHaveCount(0);
+  await button(q, '購物').click();
+  await button(q, '$500').click();
+  await button(q, '自訂').click();
+  await expect(dialog(page, '自訂金額')).toBeVisible();
+  await page.waitForTimeout(380);
+  const report = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(report.violations.filter(v => ['critical', 'serious'].includes(v.impact ?? '')).map(v => v.id)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(button(q, '自訂')).toBeFocused();
+  await expect(q.locator('#expense-line')).toHaveValue('購物 500');
+});
+
+test('點選外幣小數時阻止超精度金額，保留正確最小單位', async ({ page }) => {
+  await freshApp(page);
+  await page.getByTestId('onboarding-start').click();
+  await page.goto('./#/settings');
+  await page.locator('#setting-currency').selectOption('USD');
+  await button(page, '變更貨幣').click();
+  await expect(page.locator('#setting-currency')).toHaveValue('USD');
+  await page.goto('./#/overview');
+  const q = page.locator('#quick-expense');
+  await button(q, '咖啡').click();
+  await expect(button(q, '$65')).toHaveCount(0);
+  await button(q, '點選金額').click();
+  const pad = dialog(page, '自訂金額');
+  for (const key of ['2', '.', '5', '0', '1']) await button(pad, key).click();
+  await expect(pad.getByRole('alert')).toContainText('最多可輸入 2 位小數');
+  await expect(button(pad, '套用金額')).toBeDisabled();
+  await button(pad, '退一位').click();
+  await button(pad, '套用金額').click();
+  await expect(q.locator('strong')).toHaveText('-US$2.50');
+  await button(q, '記下支出').click();
+  await expect(page.locator('#expense-receipt')).toContainText('US$2.50');
+  expect(await ledger(page)).toMatchObject([{ title: '咖啡', amount: 250 }]);
+});

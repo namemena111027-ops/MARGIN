@@ -14,6 +14,7 @@ import { addTransaction, deleteTransaction, restoreTransaction, updateTransactio
 import { store, useAppData } from '../../store/store';
 import { toast, ui, useUI, type TransactionDefaults } from '../../store/ui';
 
+import { EntryShortcuts } from './EntryShortcuts';
 import styles from './TransactionForm.module.css';
 
 const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
@@ -214,7 +215,7 @@ function TransactionFormDialog() {
         onClose={close}
         title={missing ? '找不到交易' : isEdit ? '編輯交易' : '新增交易'}
         description={missing ? undefined : TYPE_HELP[draft.type]}
-        initialFocusRef={titleRef}
+        initialFocusRef={compact && window.matchMedia('(pointer: coarse)').matches ? undefined : titleRef}
         dismissible={false}
         footer={
           missing ? (
@@ -260,6 +261,14 @@ function TransactionFormDialog() {
               <Segmented label="交易類型" value={draft.type} options={TYPE_OPTIONS} onChange={changeType} />
             </div>
 
+            {compact && kind && <EntryShortcuts key={kind} kind={kind} title={draft.title} amountText={draft.amountText}
+              onChoose={choice => {
+                setDraft(d => ({ ...d, ...choice }));
+                setErrors(e => ({ ...e, title: undefined, amountText: undefined,
+                  ...(choice.categoryId && { categoryId: undefined }), ...(choice.accountId && { accountId: undefined }) }));
+                setFormError(null);
+              }} />}
+
             <Field label="名稱" error={errors.title} className={styles.full}>
               {({ id, describedBy, invalid }) => (
                 <TextInput
@@ -304,6 +313,7 @@ function TransactionFormDialog() {
                     value={draft.categoryId}
                     onChange={(e) => {
                       set('categoryId', e.target.value);
+                      if (compact && !draft.title.trim()) set('title', e.target.selectedOptions[0]?.text ?? '');
                       if (draft.refundOf) set('refundOf', '');
                     }}
                     aria-describedby={describedBy}
